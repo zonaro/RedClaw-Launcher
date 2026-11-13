@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+#
+# RedClaw File Tools - headless runner
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# This entrypoint is intentionally thin: all behaviour lives in core.cli so
+# tests and adapters can call the same implementation.
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from core.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

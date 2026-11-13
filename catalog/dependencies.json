@@ -1,0 +1,776 @@
+{
+  "schema_version": 1,
+  "dependencies": {
+    "python3": {
+      "kind": "executable",
+      "probes": [
+        "python3"
+      ],
+      "packages": {
+        "apt": [
+          "python3"
+        ],
+        "dnf": [
+          "python3"
+        ],
+        "pacman": [
+          "python"
+        ],
+        "zypper": [
+          "python3"
+        ],
+        "apk": [
+          "python3"
+        ],
+        "xbps": [
+          "python3"
+        ],
+        "eopkg": [
+          "python3"
+        ]
+      },
+      "hint": {
+        "en": "Python 3 is required.",
+        "pt-BR": "Python 3 é obrigatório.",
+        "es": "Se requiere Python 3."
+      }
+    },
+    "git": {
+      "kind": "executable",
+      "probes": [
+        "git"
+      ],
+      "packages": {
+        "apt": [
+          "git"
+        ],
+        "dnf": [
+          "git"
+        ],
+        "pacman": [
+          "git"
+        ],
+        "zypper": [
+          "git"
+        ],
+        "apk": [
+          "git"
+        ],
+        "xbps": [
+          "git"
+        ],
+        "eopkg": [
+          "git"
+        ]
+      },
+      "hint": {
+        "en": "Install Git.",
+        "pt-BR": "Instale o Git.",
+        "es": "Instale Git."
+      }
+    },
+    "ffmpeg": {
+      "kind": "executable",
+      "probes": [
+        "ffmpeg"
+      ],
+      "packages": {
+        "apt": [
+          "ffmpeg"
+        ],
+        "dnf": [
+          "ffmpeg"
+        ],
+        "pacman": [
+          "ffmpeg"
+        ],
+        "zypper": [
+          "ffmpeg"
+        ],
+        "apk": [
+          "ffmpeg"
+        ],
+        "xbps": [
+          "ffmpeg"
+        ],
+        "eopkg": [
+          "ffmpeg"
+        ]
+      },
+      "hint": {
+        "en": "Install FFmpeg.",
+        "pt-BR": "Instale o FFmpeg.",
+        "es": "Instale FFmpeg."
+      }
+    },
+    "ghostscript": {
+      "kind": "executable",
+      "probes": [
+        "gs"
+      ],
+      "packages": {
+        "apt": [
+          "ghostscript"
+        ],
+        "dnf": [
+          "ghostscript"
+        ],
+        "pacman": [
+          "ghostscript"
+        ],
+        "zypper": [
+          "ghostscript"
+        ],
+        "apk": [
+          "ghostscript"
+        ],
+        "xbps": [
+          "ghostscript"
+        ],
+        "eopkg": [
+          "ghostscript"
+        ]
+      },
+      "hint": {
+        "en": "Install Ghostscript.",
+        "pt-BR": "Instale o Ghostscript.",
+        "es": "Instale Ghostscript."
+      }
+    },
+    "pypdf": {
+      "kind": "python",
+      "probes": [
+        "pypdf",
+        "PyPDF2"
+      ],
+      "packages": {
+        "apt": [
+          "python3-pypdf"
+        ],
+        "dnf": [
+          "python3-pypdf",
+          "python3-PyPDF2"
+        ],
+        "pacman": [
+          "python-pypdf"
+        ],
+        "zypper": [
+          "python3-pypdf",
+          "python3-PyPDF2"
+        ],
+        "apk": [
+          "py3-pypdf"
+        ],
+        "xbps": [
+          "python3-pypdf"
+        ],
+        "eopkg": [
+          "python-pypdf"
+        ]
+      },
+      "hint": {
+        "en": "Install pypdf for Python 3.",
+        "pt-BR": "Instale pypdf para Python 3.",
+        "es": "Instale pypdf para Python 3."
+      }
+    },
+    "pillow": {
+      "kind": "python",
+      "probes": [
+        "PIL"
+      ],
+      "packages": {
+        "apt": [
+          "python3-pil"
+        ],
+        "dnf": [
+          "python3-pillow"
+        ],
+        "pacman": [
+          "python-pillow"
+        ],
+        "zypper": [
+          "python3-Pillow",
+          "python3-pillow"
+        ],
+        "apk": [
+          "py3-pillow"
+        ],
+        "xbps": [
+          "python3-pillow"
+        ],
+        "eopkg": [
+          "python-pillow"
+        ]
+      },
+      "hint": {
+        "en": "Install Pillow for Python 3.",
+        "pt-BR": "Instale Pillow para Python 3.",
+        "es": "Instale Pillow para Python 3."
+      }
+    },
+    "cairo": {
+      "kind": "python",
+      "probes": [
+        "cairo"
+      ],
+      "packages": {
+        "apt": [
+          "python3-cairo"
+        ],
+        "dnf": [
+          "python3-cairo"
+        ],
+        "pacman": [
+          "python-cairo"
+        ],
+        "zypper": [
+          "python3-cairo"
+        ],
+        "apk": [
+          "py3-cairo"
+        ],
+        "xbps": [
+          "python3-cairo"
+        ],
+        "eopkg": [
+          "python-cairo"
+        ]
+      },
+      "hint": {
+        "en": "Install pycairo for Python 3.",
+        "pt-BR": "Instale pycairo para Python 3.",
+        "es": "Instale pycairo para Python 3."
+      }
+    },
+    "pangocairo": {
+      "kind": "gi",
+      "probes": [
+        "PangoCairo"
+      ],
+      "version": "1.0",
+      "packages": {
+        "apt": [
+          "gir1.2-pangocairo-1.0"
+        ],
+        "dnf": [
+          "pango"
+        ],
+        "pacman": [
+          "pango"
+        ],
+        "zypper": [
+          "typelib-1_0-PangoCairo-1_0"
+        ],
+        "apk": [
+          "pango"
+        ],
+        "xbps": [
+          "pango"
+        ],
+        "eopkg": [
+          "pango"
+        ]
+      },
+      "hint": {
+        "en": "Install the PangoCairo GI typelib.",
+        "pt-BR": "Instale a typelib GI PangoCairo.",
+        "es": "Instale la typelib GI PangoCairo."
+      }
+    },
+    "gtk4": {
+      "kind": "gi",
+      "probes": [
+        "Gtk"
+      ],
+      "version": "4.0",
+      "packages": {
+        "apt": [
+          "gir1.2-gtk-4.0"
+        ],
+        "dnf": [
+          "gtk4"
+        ],
+        "pacman": [
+          "gtk4"
+        ],
+        "zypper": [
+          "typelib-1_0-Gtk-4_0"
+        ],
+        "apk": [
+          "gtk4"
+        ],
+        "xbps": [
+          "gtk4"
+        ],
+        "eopkg": [
+          "gtk4"
+        ]
+      },
+      "hint": {
+        "en": "Install GTK 4 with GI bindings.",
+        "pt-BR": "Instale o GTK 4 com bindings GI.",
+        "es": "Instale GTK 4 con bindings GI."
+      }
+    },
+    "libadwaita": {
+      "kind": "gi",
+      "probes": [
+        "Adw"
+      ],
+      "version": "1",
+      "packages": {
+        "apt": [
+          "gir1.2-adw-1"
+        ],
+        "dnf": [
+          "libadwaita"
+        ],
+        "pacman": [
+          "libadwaita"
+        ],
+        "zypper": [
+          "typelib-1_0-Adw-1"
+        ],
+        "apk": [
+          "libadwaita"
+        ],
+        "xbps": [
+          "libadwaita"
+        ],
+        "eopkg": [
+          "libadwaita"
+        ]
+      },
+      "hint": {
+        "en": "Install libadwaita with GI bindings.",
+        "pt-BR": "Instale a libadwaita com bindings GI.",
+        "es": "Instale libadwaita con bindings GI."
+      }
+    },
+    "gobject": {
+      "kind": "python",
+      "probes": [
+        "gi"
+      ],
+      "packages": {
+        "apt": [
+          "python3-gi"
+        ],
+        "dnf": [
+          "python3-gobject"
+        ],
+        "pacman": [
+          "python-gobject"
+        ],
+        "zypper": [
+          "python3-gobject"
+        ],
+        "apk": [
+          "py3-gobject3"
+        ],
+        "xbps": [
+          "python3-gobject"
+        ],
+        "eopkg": [
+          "python-gobject"
+        ]
+      },
+      "hint": {
+        "en": "Install PyGObject.",
+        "pt-BR": "Instale o PyGObject.",
+        "es": "Instale PyGObject."
+      }
+    },
+    "nautilus-python": {
+      "kind": "gi",
+      "probes": [
+        "Nautilus"
+      ],
+      "version": "4.0",
+      "packages": {
+        "apt": [
+          "python3-nautilus"
+        ],
+        "dnf": [
+          "nautilus-python"
+        ],
+        "pacman": [
+          "nautilus-python",
+          "python-nautilus"
+        ],
+        "zypper": [
+          "python3-nautilus"
+        ],
+        "apk": [
+          "nautilus-python"
+        ],
+        "xbps": [
+          "nautilus-python"
+        ],
+        "eopkg": [
+          "nautilus-python"
+        ]
+      },
+      "hint": {
+        "en": "Install nautilus-python and the Nautilus 4 typelib.",
+        "pt-BR": "Instale nautilus-python e a typelib do Nautilus 4.",
+        "es": "Instale nautilus-python y la typelib de Nautilus 4."
+      }
+    },
+    "nautilus-extensions": {
+      "kind": "gi",
+      "probes": [
+        "Nautilus"
+      ],
+      "version": "4.0",
+      "packages": {
+        "apt": [
+          "gir1.2-nautilus-4.0"
+        ],
+        "dnf": [
+          "nautilus-extensions"
+        ],
+        "pacman": [
+          "nautilus"
+        ],
+        "zypper": [
+          "typelib-1_0-Nautilus-4_0"
+        ],
+        "apk": [
+          "nautilus"
+        ],
+        "xbps": [
+          "nautilus"
+        ],
+        "eopkg": [
+          "nautilus"
+        ]
+      },
+      "hint": {
+        "en": "Install the Nautilus 4 GI typelib.",
+        "pt-BR": "Instale a typelib GI do Nautilus 4.",
+        "es": "Instale la typelib GI de Nautilus 4."
+      }
+    },
+    "libarchive-c": {
+      "kind": "python",
+      "probes": [
+        "libarchive"
+      ],
+      "packages": {
+        "apt": [
+          "python3-libarchive-c"
+        ],
+        "dnf": [
+          "python3-libarchive-c"
+        ],
+        "pacman": [
+          "python-libarchive-c"
+        ],
+        "zypper": [
+          "python3-libarchive-c"
+        ],
+        "apk": [
+          "py3-libarchive-c"
+        ],
+        "xbps": [
+          "python3-libarchive-c"
+        ],
+        "eopkg": [
+          "python-libarchive-c"
+        ]
+      },
+      "hint": {
+        "en": "Install libarchive-c for Python 3.",
+        "pt-BR": "Instale libarchive-c para Python 3.",
+        "es": "Instale libarchive-c para Python 3."
+      }
+    },
+    "p7zip": {
+      "kind": "executable",
+      "probes": [
+        "7z",
+        "7zz",
+        "7za"
+      ],
+      "packages": {
+        "apt": [
+          "7zip",
+          "p7zip-full",
+          "p7zip"
+        ],
+        "dnf": [
+          "7zip",
+          "p7zip"
+        ],
+        "pacman": [
+          "7zip",
+          "p7zip"
+        ],
+        "zypper": [
+          "7zip",
+          "p7zip"
+        ],
+        "apk": [
+          "7zip",
+          "p7zip"
+        ],
+        "xbps": [
+          "p7zip",
+          "7zip"
+        ],
+        "eopkg": [
+          "p7zip",
+          "7zip"
+        ]
+      },
+      "hint": {
+        "en": "Install 7-Zip (7z).",
+        "pt-BR": "Instale o 7-Zip (7z).",
+        "es": "Instale 7-Zip (7z)."
+      }
+    },
+    "unrar": {
+      "kind": "executable",
+      "probes": [
+        "unrar"
+      ],
+      "packages": {
+        "apt": [
+          "unrar"
+        ],
+        "dnf": [
+          "unrar"
+        ],
+        "pacman": [
+          "unrar"
+        ],
+        "zypper": [
+          "unrar"
+        ],
+        "apk": [
+          "unrar"
+        ],
+        "xbps": [
+          "unrar"
+        ],
+        "eopkg": [
+          "unrar"
+        ]
+      },
+      "hint": {
+        "en": "Install unrar for RAR archives.",
+        "pt-BR": "Instale unrar para arquivos RAR.",
+        "es": "Instale unrar para archivos RAR."
+      }
+    },
+    "poppler": {
+      "kind": "executable",
+      "probes": [
+        "pdftoppm"
+      ],
+      "packages": {
+        "apt": [
+          "poppler-utils"
+        ],
+        "dnf": [
+          "poppler-utils"
+        ],
+        "pacman": [
+          "poppler"
+        ],
+        "zypper": [
+          "poppler-tools",
+          "poppler-utils"
+        ],
+        "apk": [
+          "poppler-utils",
+          "poppler-tools"
+        ],
+        "xbps": [
+          "poppler-utils"
+        ],
+        "eopkg": [
+          "poppler-utils"
+        ]
+      },
+      "hint": {
+        "en": "Install Poppler utilities.",
+        "pt-BR": "Instale os utilitários Poppler.",
+        "es": "Instale las utilidades Poppler."
+      }
+    },
+    "rsync": {
+      "kind": "executable",
+      "probes": [
+        "rsync"
+      ],
+      "packages": {
+        "apt": [
+          "rsync"
+        ],
+        "dnf": [
+          "rsync"
+        ],
+        "pacman": [
+          "rsync"
+        ],
+        "zypper": [
+          "rsync"
+        ],
+        "apk": [
+          "rsync"
+        ],
+        "xbps": [
+          "rsync"
+        ],
+        "eopkg": [
+          "rsync"
+        ]
+      },
+      "hint": {
+        "en": "Install rsync.",
+        "pt-BR": "Instale o rsync.",
+        "es": "Instale rsync."
+      }
+    },
+    "ripgrep": {
+      "kind": "executable",
+      "probes": [
+        "rg"
+      ],
+      "packages": {
+        "apt": [
+          "ripgrep"
+        ],
+        "dnf": [
+          "ripgrep"
+        ],
+        "pacman": [
+          "ripgrep"
+        ],
+        "zypper": [
+          "ripgrep"
+        ],
+        "apk": [
+          "ripgrep"
+        ],
+        "xbps": [
+          "ripgrep"
+        ],
+        "eopkg": [
+          "ripgrep"
+        ]
+      },
+      "hint": {
+        "en": "Install ripgrep.",
+        "pt-BR": "Instale o ripgrep.",
+        "es": "Instale ripgrep."
+      }
+    },
+    "ffmpegthumbnailer": {
+      "kind": "executable",
+      "probes": [
+        "ffmpegthumbnailer"
+      ],
+      "packages": {
+        "apt": [
+          "ffmpegthumbnailer"
+        ],
+        "dnf": [
+          "ffmpegthumbnailer"
+        ],
+        "pacman": [
+          "ffmpegthumbnailer"
+        ],
+        "zypper": [
+          "ffmpegthumbnailer"
+        ],
+        "apk": [
+          "ffmpegthumbnailer"
+        ],
+        "xbps": [
+          "ffmpegthumbnailer"
+        ],
+        "eopkg": [
+          "ffmpegthumbnailer"
+        ]
+      },
+      "hint": {
+        "en": "Install ffmpegthumbnailer.",
+        "pt-BR": "Instale o ffmpegthumbnailer.",
+        "es": "Instale ffmpegthumbnailer."
+      }
+    },
+    "mutagen": {
+      "kind": "python",
+      "probes": [
+        "mutagen"
+      ],
+      "packages": {
+        "apt": [
+          "python3-mutagen"
+        ],
+        "dnf": [
+          "python3-mutagen"
+        ],
+        "pacman": [
+          "python-mutagen"
+        ],
+        "zypper": [
+          "python3-mutagen"
+        ],
+        "apk": [
+          "py3-mutagen"
+        ],
+        "xbps": [
+          "python3-mutagen"
+        ],
+        "eopkg": [
+          "python-mutagen"
+        ]
+      },
+      "hint": {
+        "en": "Install Mutagen for Python 3.",
+        "pt-BR": "Instale Mutagen para Python 3.",
+        "es": "Instale Mutagen para Python 3."
+      }
+    },
+    "imagemagick": {
+      "kind": "executable",
+      "probes": [
+        "magick",
+        "convert"
+      ],
+      "packages": {
+        "apt": [
+          "imagemagick"
+        ],
+        "dnf": [
+          "ImageMagick"
+        ],
+        "pacman": [
+          "imagemagick"
+        ],
+        "zypper": [
+          "ImageMagick"
+        ],
+        "apk": [
+          "imagemagick"
+        ],
+        "xbps": [
+          "imagemagick"
+        ],
+        "eopkg": [
+          "imagemagick"
+        ]
+      },
+      "hint": {
+        "en": "Install ImageMagick.",
+        "pt-BR": "Instale o ImageMagick.",
+        "es": "Instale ImageMagick."
+      }
+    }
+  }
+}

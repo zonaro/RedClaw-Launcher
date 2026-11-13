@@ -1,0 +1,2893 @@
+{
+  "schema_version": 1,
+  "extensions": [
+    {
+      "id": "archive-browser",
+      "version": "1.0",
+      "icon": "package-x-generic",
+      "name": {
+        "en": "Archive Browser",
+        "pt-BR": "Navegador de arquivos compactados",
+        "es": "Navegador de archivos comprimidos"
+      },
+      "description": {
+        "en": "Browse, extract and create archives without leaving the file manager.",
+        "pt-BR": "Navegue, extraia e crie arquivos compactados sem sair do gerenciador.",
+        "es": "Explore, extraiga y cree archivos comprimidos sin salir del gestor."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": false,
+        "background": false
+      },
+      "mime": [
+        "application/zip",
+        "application/x-tar",
+        "application/x-7z-compressed",
+        "application/vnd.rar",
+        "application/x-rar",
+        "application/gzip",
+        "application/x-xz",
+        "application/x-bzip2",
+        "application/x-compressed-tar"
+      ],
+      "dependencies": [
+        "python3",
+        "libarchive-c",
+        "p7zip"
+      ],
+      "optional_dependencies": [
+        "unrar"
+      ],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "archive-browser.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "list",
+          "handler": "core.ops.archives:list_archive",
+          "label": {
+            "en": "List archive contents",
+            "pt-BR": "Listar conteúdo do arquivo",
+            "es": "Listar contenido del archivo"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "File Roller",
+            "Ark"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "archive-browser.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "audio-tools",
+      "version": "1.0",
+      "icon": "audio-x-generic",
+      "name": {
+        "en": "Audio Tools",
+        "pt-BR": "Ferramentas de áudio",
+        "es": "Herramientas de audio"
+      },
+      "description": {
+        "en": "Convert audio files and edit tags from the context menu.",
+        "pt-BR": "Converta arquivos de áudio e edite etiquetas pelo menu de contexto.",
+        "es": "Convierta archivos de audio y edite etiquetas desde el menú contextual."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "audio/*"
+      ],
+      "dependencies": [
+        "python3",
+        "ffmpeg",
+        "mutagen"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "audio-tools.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "convert-audio",
+          "handler": "core.ops.media:convert",
+          "label": {
+            "en": "Convert audio",
+            "pt-BR": "Converter áudio",
+            "es": "Convertir audio"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "format",
+              "type": "string",
+              "required": true,
+              "help": "Target format, e.g. mp3, flac, ogg"
+            },
+            {
+              "name": "output_dir",
+              "type": "path",
+              "required": false,
+              "help": ""
+            },
+            {
+              "name": "overwrite",
+              "type": "boolean",
+              "required": false,
+              "help": "",
+              "default": false
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "FFmpeg",
+            "EasyTAG"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "audio-tools.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "clone-repository",
+      "version": "1.0",
+      "icon": "git",
+      "name": {
+        "en": "Clone Repository",
+        "pt-BR": "Clonar repositório",
+        "es": "Clonar repositorio"
+      },
+      "description": {
+        "en": "Clone Git repositories and run common repository operations.",
+        "pt-BR": "Clone repositórios Git e execute operações comuns do repositório.",
+        "es": "Clone repositorios Git y ejecute operaciones comunes del repositorio."
+      },
+      "selection": {
+        "files": false,
+        "folders": true,
+        "multiple": false,
+        "background": true
+      },
+      "mime": [
+        "inode/directory"
+      ],
+      "dependencies": [
+        "python3",
+        "git"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "clone-repository.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "clone",
+          "handler": "core.ops.git:clone",
+          "label": {
+            "en": "Clone repository",
+            "pt-BR": "Clonar repositório",
+            "es": "Clonar repositorio"
+          },
+          "selection": {
+            "files": false,
+            "folders": true,
+            "multiple": false,
+            "background": true
+          },
+          "args": [
+            {
+              "name": "url",
+              "type": "string",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "destination",
+              "type": "path",
+              "required": false,
+              "help": ""
+            },
+            {
+              "name": "branch",
+              "type": "string",
+              "required": false,
+              "help": ""
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "status",
+          "handler": "core.ops.git:status",
+          "label": {
+            "en": "Show repository status",
+            "pt-BR": "Mostrar estado do repositório",
+            "es": "Mostrar estado del repositorio"
+          },
+          "selection": {
+            "files": false,
+            "folders": true,
+            "multiple": false,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "fetch",
+          "handler": "core.ops.git:fetch",
+          "label": {
+            "en": "Fetch remote changes",
+            "pt-BR": "Buscar alterações remotas",
+            "es": "Obtener cambios remotos"
+          },
+          "selection": {
+            "files": false,
+            "folders": true,
+            "multiple": false,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "pull",
+          "handler": "core.ops.git:pull",
+          "label": {
+            "en": "Pull remote changes",
+            "pt-BR": "Puxar alterações remotas",
+            "es": "Traer cambios remotos"
+          },
+          "selection": {
+            "files": false,
+            "folders": true,
+            "multiple": false,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "git clone"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "clone-repository.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "column-browser",
+      "version": "1.0",
+      "icon": "view-list-symbolic",
+      "name": {
+        "en": "Column Browser",
+        "pt-BR": "Navegador em colunas",
+        "es": "Navegador en columnas"
+      },
+      "description": {
+        "en": "Miller-columns folder browser inside the file manager.",
+        "pt-BR": "Navegador de pastas em colunas dentro do gerenciador.",
+        "es": "Navegador de carpetas en columnas dentro del gestor."
+      },
+      "selection": {
+        "files": false,
+        "folders": true,
+        "multiple": false,
+        "background": true
+      },
+      "mime": [
+        "inode/directory"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "window"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "column-browser.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "Miller columns in file choosers"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "column-browser.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "comic-tools",
+      "version": "1.0",
+      "icon": "image-x-generic",
+      "name": {
+        "en": "Comic Tools",
+        "pt-BR": "Ferramentas de quadrinhos",
+        "es": "Herramientas de cómics"
+      },
+      "description": {
+        "en": "Open CBZ, CBR, CB7 and CBT comics page by page.",
+        "pt-BR": "Abra quadrinhos CBZ, CBR, CB7 e CBT página por página.",
+        "es": "Abra cómics CBZ, CBR, CB7 y CBT página por página."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": false,
+        "background": false
+      },
+      "mime": [
+        "application/vnd.comicbook+zip",
+        "application/vnd.comicbook-rar",
+        "application/x-cbz",
+        "application/x-cbr"
+      ],
+      "dependencies": [
+        "python3",
+        "p7zip"
+      ],
+      "optional_dependencies": [
+        "unrar"
+      ],
+      "capabilities": [
+        "context-menu",
+        "window"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "comic-tools.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "Comic readers"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "comic-tools.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "compress-pdf",
+      "version": "1.0",
+      "icon": "application-pdf",
+      "name": {
+        "en": "Compress PDF",
+        "pt-BR": "Comprimir PDF",
+        "es": "Comprimir PDF"
+      },
+      "description": {
+        "en": "Compress PDF files with Ghostscript quality levels.",
+        "pt-BR": "Comprima arquivos PDF com níveis de qualidade do Ghostscript.",
+        "es": "Comprima archivos PDF con niveles de calidad de Ghostscript."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "application/pdf"
+      ],
+      "dependencies": [
+        "python3",
+        "ghostscript",
+        "pypdf"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "compress-pdf.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "compress",
+          "handler": "core.ops.pdf:compress",
+          "label": {
+            "en": "Compress PDF",
+            "pt-BR": "Comprimir PDF",
+            "es": "Comprimir PDF"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "level",
+              "type": "choice",
+              "required": false,
+              "help": "",
+              "default": "/ebook",
+              "choices": [
+                "/screen",
+                "/ebook",
+                "/printer",
+                "/prepress",
+                "/default"
+              ]
+            },
+            {
+              "name": "output",
+              "type": "path",
+              "required": false,
+              "help": ""
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "Ghostscript CLI"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "compress-pdf.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "cut-dim",
+      "version": "1.0",
+      "icon": "edit-cut-symbolic",
+      "name": {
+        "en": "Cut Dimmer",
+        "pt-BR": "Destaque de itens cortados",
+        "es": "Atenuar elementos cortados"
+      },
+      "description": {
+        "en": "Dim items cut with Ctrl+X until they are pasted.",
+        "pt-BR": "Atenue itens cortados com Ctrl+X até serem colados.",
+        "es": "Atenúe elementos cortados con Ctrl+X hasta pegarlos."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "*/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "native-hook"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "cut-dim.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": []
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "cut-dim.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "deb-installer",
+      "version": "1.0",
+      "icon": "package-x-generic",
+      "name": {
+        "en": "DEB Installer",
+        "pt-BR": "Instalador DEB",
+        "es": "Instalador DEB"
+      },
+      "description": {
+        "en": "Inspect and install Debian packages with a dialog.",
+        "pt-BR": "Inspecione e instale pacotes Debian com um diálogo.",
+        "es": "Inspeccione e instale paquetes Debian con un diálogo."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": false,
+        "background": false
+      },
+      "mime": [
+        "application/vnd.debian.binary-package"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "window"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "deb-installer.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "apt",
+            "GNOME Software"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "deb-installer.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "dev-tools-minify",
+      "version": "1.0",
+      "icon": "text-x-script",
+      "name": {
+        "en": "Minify JS/CSS",
+        "pt-BR": "Minificar JS/CSS",
+        "es": "Minificar JS/CSS"
+      },
+      "description": {
+        "en": "Minify JavaScript and CSS files into .min files.",
+        "pt-BR": "Minifique arquivos JavaScript e CSS em arquivos .min.",
+        "es": "Minifique archivos JavaScript y CSS en archivos .min."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "text/javascript",
+        "text/css",
+        "application/javascript"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "dev-tools-minify.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "minify",
+          "handler": "core.ops.dev:minify",
+          "label": {
+            "en": "Minify JS/CSS",
+            "pt-BR": "Minificar JS/CSS",
+            "es": "Minificar JS/CSS"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "terser",
+            "csso"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "dev-tools-minify.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "dual-panel",
+      "version": "1.0",
+      "icon": "view-dual-symbolic",
+      "name": {
+        "en": "Dual Panel",
+        "pt-BR": "Painel duplo",
+        "es": "Panel doble"
+      },
+      "description": {
+        "en": "Two-pane file manager with copy and move between panels.",
+        "pt-BR": "Gerenciador de arquivos com dois painéis para copiar e mover.",
+        "es": "Gestor de archivos con dos paneles para copiar y mover."
+      },
+      "selection": {
+        "files": false,
+        "folders": true,
+        "multiple": false,
+        "background": true
+      },
+      "mime": [
+        "inode/directory"
+      ],
+      "dependencies": [
+        "python3",
+        "rsync"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "window"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "dual-panel.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "Nautilus split view when available"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "dual-panel.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "duration-column",
+      "version": "1.0",
+      "icon": "media-playback-start-symbolic",
+      "name": {
+        "en": "Duration Column",
+        "pt-BR": "Coluna de duração",
+        "es": "Columna de duración"
+      },
+      "description": {
+        "en": "Show audio and video duration as a list column.",
+        "pt-BR": "Mostre a duração de áudio e vídeo como coluna da lista.",
+        "es": "Muestre la duración de audio y video como columna de la lista."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "audio/*",
+        "video/*"
+      ],
+      "dependencies": [
+        "python3",
+        "ffmpeg"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "native-column"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "duration-column.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": []
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "duration-column.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "edit-with",
+      "version": "1.0",
+      "icon": "accessories-text-editor-symbolic",
+      "name": {
+        "en": "Edit With",
+        "pt-BR": "Editar com",
+        "es": "Editar con"
+      },
+      "description": {
+        "en": "Open text files with any installed editor.",
+        "pt-BR": "Abra arquivos de texto com qualquer editor instalado.",
+        "es": "Abra archivos de texto con cualquier editor instalado."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "text/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "edit-with.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "Open With dialog"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "edit-with.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "extensions-manager",
+      "version": "1.0",
+      "icon": "preferences-system-symbolic",
+      "name": {
+        "en": "Extensions Manager",
+        "pt-BR": "Gerenciador de extensões",
+        "es": "Gestor de extensiones"
+      },
+      "description": {
+        "en": "Enable and disable installed extensions at runtime.",
+        "pt-BR": "Ative e desative extensões instaladas em tempo de execução.",
+        "es": "Active y desactive extensiones instaladas en tiempo de ejecución."
+      },
+      "selection": {
+        "files": false,
+        "folders": false,
+        "multiple": true,
+        "background": true
+      },
+      "mime": [
+        "inode/directory"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "window"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "extensions-manager.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "GNOME Extensions"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "extensions-manager.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "extract-here",
+      "version": "1.0",
+      "icon": "package-x-generic",
+      "name": {
+        "en": "Extract Here",
+        "pt-BR": "Extrair aqui",
+        "es": "Extraer aquí"
+      },
+      "description": {
+        "en": "Extract archives quickly with 7z or unrar, including multi-volume sets.",
+        "pt-BR": "Extraia arquivos rapidamente com 7z ou unrar, incluindo vários volumes.",
+        "es": "Extraiga archivos rápidamente con 7z o unrar, incluidos varios volúmenes."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "application/zip",
+        "application/x-tar",
+        "application/x-7z-compressed",
+        "application/vnd.rar",
+        "application/x-rar",
+        "application/gzip",
+        "application/x-xz",
+        "application/x-bzip2",
+        "application/x-compressed-tar"
+      ],
+      "dependencies": [
+        "python3",
+        "p7zip"
+      ],
+      "optional_dependencies": [
+        "unrar"
+      ],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "extract-here.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "extract",
+          "handler": "core.ops.archives:extract",
+          "label": {
+            "en": "Extract archive",
+            "pt-BR": "Extrair arquivo",
+            "es": "Extraer archivo"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "destination",
+              "type": "path",
+              "required": false,
+              "help": ""
+            },
+            {
+              "name": "password",
+              "type": "string",
+              "required": false,
+              "help": ""
+            },
+            {
+              "name": "overwrite",
+              "type": "boolean",
+              "required": false,
+              "help": "",
+              "default": false
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "File Roller",
+            "Ark"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "extract-here.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "file-tools",
+      "version": "1.1",
+      "icon": "edit-copy-symbolic",
+      "name": {
+        "en": "File Tools",
+        "pt-BR": "Ferramentas de arquivo",
+        "es": "Herramientas de archivo"
+      },
+      "description": {
+        "en": "Friendly rename, numbered rename, symlinks, empty-folder cleanup and Base64.",
+        "pt-BR": "Renomeação amigável, renomeação numerada, links simbólicos, limpeza de pastas vazias e Base64.",
+        "es": "Renombrado amigable, renombrado numerado, enlaces simbólicos, limpieza de carpetas vacías y Base64."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": true,
+        "background": true
+      },
+      "mime": [
+        "*/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [
+        "pillow"
+      ],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "file-tools.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "friendly-rename",
+          "handler": "core.ops.files:friendly_rename",
+          "label": {
+            "en": "Friendly name",
+            "pt-BR": "Nome amigável",
+            "es": "Nombre amigable"
+          },
+          "selection": {
+            "files": true,
+            "folders": true,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "enumerate-rename",
+          "handler": "core.ops.files:enumerate_rename",
+          "label": {
+            "en": "Numbered rename",
+            "pt-BR": "Renomeação numerada",
+            "es": "Renombrado numerado"
+          },
+          "selection": {
+            "files": true,
+            "folders": true,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "pattern",
+              "type": "string",
+              "required": true,
+              "help": "Name pattern containing #"
+            },
+            {
+              "name": "start",
+              "type": "integer",
+              "required": false,
+              "help": "",
+              "default": 1
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "clean-empty",
+          "handler": "core.ops.files:clean_empty",
+          "label": {
+            "en": "Remove empty folders",
+            "pt-BR": "Remover pastas vazias",
+            "es": "Eliminar carpetas vacías"
+          },
+          "selection": {
+            "files": false,
+            "folders": true,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": true,
+          "headless": true
+        },
+        {
+          "id": "timestamp-folder",
+          "handler": "core.ops.files:timestamp_folder",
+          "label": {
+            "en": "Create date folder (YYYY/MM/DD)",
+            "pt-BR": "Criar pasta datada (AAAA/MM/DD)",
+            "es": "Crear carpeta con fecha (AAAA/MM/DD)"
+          },
+          "selection": {
+            "files": false,
+            "folders": true,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "symlink",
+          "handler": "core.ops.files:symlink",
+          "label": {
+            "en": "Create symlink",
+            "pt-BR": "Criar link simbólico",
+            "es": "Crear enlace simbólico"
+          },
+          "selection": {
+            "files": true,
+            "folders": true,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "destination",
+              "type": "path",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "help": ""
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "base64",
+          "handler": "core.ops.files:base64",
+          "label": {
+            "en": "Base64 data URI",
+            "pt-BR": "Base64 data URI",
+            "es": "Base64 data URI"
+          },
+          "selection": {
+            "files": true,
+            "folders": true,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "Coreutils",
+            "rename"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "file-tools.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": [
+          "~/.config/nautilus-extensions"
+        ]
+      }
+    },
+    {
+      "id": "folder-color-revival",
+      "version": "1.0",
+      "icon": "folder-color-symbolic",
+      "name": {
+        "en": "Folder Color & Emblems",
+        "pt-BR": "Cor e emblemas de pasta",
+        "es": "Color y emblemas de carpeta"
+      },
+      "description": {
+        "en": "Color folders, tag emblems and create derived folder icon themes.",
+        "pt-BR": "Colora pastas, aplique emblemas e crie temas derivados de ícones de pasta.",
+        "es": "Coloree carpetas, aplique emblemas y cree temas derivados de iconos de carpeta."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": true,
+        "background": true
+      },
+      "mime": [
+        "inode/directory"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [
+        "pillow",
+        "cairo",
+        "pangocairo"
+      ],
+      "capabilities": [
+        "context-menu"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "folder-color-revival.py"
+        },
+        "dolphin": {
+          "support": "partial",
+          "entrypoint": "folder-color-revival.py",
+          "reason": {
+            "en": "Folder colors work through the Dolphin integration; the derived-icon editor is Nautilus-specific.",
+            "pt-BR": "As cores de pasta funcionam pela integração Dolphin; o editor de ícones derivados é específico do Nautilus.",
+            "es": "Los colores de carpeta funcionan con la integración Dolphin; el editor de iconos derivados es específico de Nautilus."
+          },
+          "relevance": "optional"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "Nautilus folder emblems",
+            "Dolphin folder color"
+          ]
+        },
+        "dolphin": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": []
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "folder-color-revival.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": [
+          "~/.config/nautilus-extensions",
+          "~/.local/share/icons/zonaro-folder-*"
+        ]
+      }
+    },
+    {
+      "id": "hidden-dim-all",
+      "version": "1.0",
+      "icon": "view-conceal-symbolic",
+      "name": {
+        "en": "Dim Hidden Items",
+        "pt-BR": "Atenuar itens ocultos",
+        "es": "Atenuar elementos ocultos"
+      },
+      "description": {
+        "en": "Reduce the opacity of hidden icons and labels.",
+        "pt-BR": "Reduza a opacidade de ícones e rótulos ocultos.",
+        "es": "Reduzca la opacidad de iconos y etiquetas ocultos."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "*/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "native-hook"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "hidden-dim-all.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [
+        "hidden-dim-icon"
+      ],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": []
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "hidden-dim-all.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "hidden-dim-icon",
+      "version": "1.0",
+      "icon": "view-conceal-symbolic",
+      "name": {
+        "en": "Dim Hidden Icons",
+        "pt-BR": "Atenuar ícones ocultos",
+        "es": "Atenuar iconos ocultos"
+      },
+      "description": {
+        "en": "Reduce the opacity of hidden icons only.",
+        "pt-BR": "Reduza a opacidade apenas dos ícones ocultos.",
+        "es": "Reduzca la opacidad solo de los iconos ocultos."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "*/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "native-hook"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "hidden-dim-icon.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [
+        "hidden-dim-all"
+      ],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": []
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "hidden-dim-icon.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "move-and-symlink",
+      "version": "1.0",
+      "icon": "edit-cut-symbolic",
+      "name": {
+        "en": "Move and Symlink",
+        "pt-BR": "Mover e criar link simbólico",
+        "es": "Mover y crear enlace simbólico"
+      },
+      "description": {
+        "en": "Move items to another folder and leave a symbolic link behind.",
+        "pt-BR": "Mova itens para outra pasta e deixe um link simbólico no lugar.",
+        "es": "Mueva elementos a otra carpeta y deje un enlace simbólico en su lugar."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "*/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "move-and-symlink.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "move-and-symlink",
+          "handler": "core.ops.files:move_and_symlink",
+          "label": {
+            "en": "Move and create symlink",
+            "pt-BR": "Mover e criar link simbólico",
+            "es": "Mover y crear enlace simbólico"
+          },
+          "selection": {
+            "files": true,
+            "folders": true,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "destination",
+              "type": "path",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "relative",
+              "type": "boolean",
+              "required": false,
+              "help": "",
+              "default": false
+            }
+          ],
+          "destructive": true,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "mv + ln -s"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "move-and-symlink.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "image-tools",
+      "version": "1.0",
+      "icon": "image-x-generic",
+      "name": {
+        "en": "Image Tools",
+        "pt-BR": "Ferramentas de imagem",
+        "es": "Herramientas de imagen"
+      },
+      "description": {
+        "en": "Grayscale, invert, crop, resize, watermark, optimize and convert images.",
+        "pt-BR": "Escala de cinza, inverter, recortar, redimensionar, marca d'água, otimizar e converter imagens.",
+        "es": "Escala de grises, invertir, recortar, redimensionar, marca de agua, optimizar y convertir imágenes."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "image/*"
+      ],
+      "dependencies": [
+        "python3",
+        "pillow"
+      ],
+      "optional_dependencies": [
+        "ffmpeg"
+      ],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "image-tools.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "grayscale",
+          "handler": "core.ops.images:grayscale",
+          "label": {
+            "en": "Grayscale",
+            "pt-BR": "Escala de cinza",
+            "es": "Escala de grises"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "invert",
+          "handler": "core.ops.images:invert",
+          "label": {
+            "en": "Invert colors",
+            "pt-BR": "Inverter cores",
+            "es": "Invertir colores"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "crop",
+          "handler": "core.ops.images:crop",
+          "label": {
+            "en": "Crop center",
+            "pt-BR": "Recortar centro",
+            "es": "Recortar centro"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "width",
+              "type": "integer",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "height",
+              "type": "integer",
+              "required": true,
+              "help": ""
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "circle",
+          "handler": "core.ops.images:circle",
+          "label": {
+            "en": "Circle crop",
+            "pt-BR": "Recorte circular",
+            "es": "Recorte circular"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "resize",
+          "handler": "core.ops.images:resize",
+          "label": {
+            "en": "Resize",
+            "pt-BR": "Redimensionar",
+            "es": "Redimensionar"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "width",
+              "type": "integer",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "height",
+              "type": "integer",
+              "required": true,
+              "help": ""
+            },
+            {
+              "name": "keep_ratio",
+              "type": "boolean",
+              "required": false,
+              "help": "",
+              "default": false
+            },
+            {
+              "name": "mode",
+              "type": "choice",
+              "required": false,
+              "help": "",
+              "default": "inside",
+              "choices": [
+                "inside",
+                "fill",
+                "stretch"
+              ]
+            },
+            {
+              "name": "axis",
+              "type": "choice",
+              "required": false,
+              "help": "",
+              "default": "w",
+              "choices": [
+                "w",
+                "h"
+              ]
+            },
+            {
+              "name": "dpi",
+              "type": "integer",
+              "required": false,
+              "help": ""
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "combine",
+          "handler": "core.ops.images:combine",
+          "label": {
+            "en": "Combine images",
+            "pt-BR": "Combinar imagens",
+            "es": "Combinar imágenes"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "vertical",
+              "type": "boolean",
+              "required": false,
+              "help": "",
+              "default": false
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "optimize",
+          "handler": "core.ops.images:optimize",
+          "label": {
+            "en": "Optimize for web",
+            "pt-BR": "Otimizar para web",
+            "es": "Optimizar para web"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "max_dim",
+              "type": "integer",
+              "required": false,
+              "help": "",
+              "default": 2560
+            },
+            {
+              "name": "quality",
+              "type": "integer",
+              "required": false,
+              "help": "",
+              "default": 85
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "watermark",
+          "handler": "core.ops.images:watermark",
+          "label": {
+            "en": "Watermark",
+            "pt-BR": "Marca d'água",
+            "es": "Marca de agua"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "text",
+              "type": "string",
+              "required": false,
+              "help": "text watermark"
+            },
+            {
+              "name": "image",
+              "type": "path",
+              "required": false,
+              "help": "image watermark"
+            },
+            {
+              "name": "opacity",
+              "type": "integer",
+              "required": false,
+              "default": 128
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "colorize",
+          "handler": "core.ops.images:colorize",
+          "label": {
+            "en": "Colorize",
+            "pt-BR": "Colorir",
+            "es": "Colorear"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "color",
+              "type": "string",
+              "required": true,
+              "help": "#rrggbb"
+            },
+            {
+              "name": "strength",
+              "type": "integer",
+              "required": false,
+              "help": "",
+              "default": 100
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "to-png",
+          "handler": "core.ops.images:to_png",
+          "label": {
+            "en": "Convert to PNG",
+            "pt-BR": "Converter para PNG",
+            "es": "Convertir a PNG"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "to-jpeg",
+          "handler": "core.ops.images:to_jpeg",
+          "label": {
+            "en": "Convert to JPEG",
+            "pt-BR": "Converter para JPEG",
+            "es": "Convertir a JPEG"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "to-webp",
+          "handler": "core.ops.images:to_webp",
+          "label": {
+            "en": "Convert to WebP",
+            "pt-BR": "Converter para WebP",
+            "es": "Convertir a WebP"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "to-ico",
+          "handler": "core.ops.images:to_ico",
+          "label": {
+            "en": "Convert to ICO",
+            "pt-BR": "Converter para ICO",
+            "es": "Convertir a ICO"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        },
+        {
+          "id": "to-square",
+          "handler": "core.ops.images:to_square",
+          "label": {
+            "en": "Convert to square PNG",
+            "pt-BR": "Converter para PNG quadrado",
+            "es": "Convertir a PNG cuadrado"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "ImageMagick",
+            "GIMP"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "image-tools.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "media-converter",
+      "version": "1.0",
+      "icon": "media-record-symbolic",
+      "name": {
+        "en": "Media Converter",
+        "pt-BR": "Conversor de mídia",
+        "es": "Convertidor multimedia"
+      },
+      "description": {
+        "en": "Convert audio, video and image files with FFmpeg and Pillow.",
+        "pt-BR": "Converta arquivos de áudio, vídeo e imagem com FFmpeg e Pillow.",
+        "es": "Convierta archivos de audio, video e imagen con FFmpeg y Pillow."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "audio/*",
+        "video/*",
+        "image/*"
+      ],
+      "dependencies": [
+        "python3",
+        "ffmpeg"
+      ],
+      "optional_dependencies": [
+        "pillow"
+      ],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "media-converter.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "convert-media",
+          "handler": "core.ops.media:convert",
+          "label": {
+            "en": "Convert media",
+            "pt-BR": "Converter mídia",
+            "es": "Convertir multimedia"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "format",
+              "type": "string",
+              "required": true,
+              "help": "Target format, e.g. mp4, mp3, png"
+            },
+            {
+              "name": "output_dir",
+              "type": "path",
+              "required": false,
+              "help": ""
+            },
+            {
+              "name": "quality",
+              "type": "integer",
+              "required": false,
+              "help": "",
+              "default": 92
+            },
+            {
+              "name": "max_side",
+              "type": "integer",
+              "required": false,
+              "help": ""
+            },
+            {
+              "name": "overwrite",
+              "type": "boolean",
+              "required": false,
+              "help": "",
+              "default": false
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "FFmpeg",
+            "HandBrake"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "media-converter.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "merge-pdf",
+      "version": "1.0",
+      "icon": "application-pdf",
+      "name": {
+        "en": "Merge PDF",
+        "pt-BR": "Mesclar PDF",
+        "es": "Unir PDF"
+      },
+      "description": {
+        "en": "Merge several PDF files into one, in a chosen order.",
+        "pt-BR": "Mescle vários arquivos PDF em um, na ordem escolhida.",
+        "es": "Una varios archivos PDF en uno, en el orden elegido."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "application/pdf"
+      ],
+      "dependencies": [
+        "python3",
+        "pypdf"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "merge-pdf.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "merge",
+          "handler": "core.ops.pdf:merge",
+          "label": {
+            "en": "Merge PDFs",
+            "pt-BR": "Mesclar PDFs",
+            "es": "Unir PDFs"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "output",
+              "type": "path",
+              "required": true,
+              "help": ""
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "pdfunite",
+            "Ghostscript"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "merge-pdf.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "paste-into-file",
+      "version": "1.0",
+      "icon": "edit-paste-symbolic",
+      "name": {
+        "en": "Paste Into File",
+        "pt-BR": "Colar em arquivo",
+        "es": "Pegar en archivo"
+      },
+      "description": {
+        "en": "Save clipboard text, images or files as a new file.",
+        "pt-BR": "Salve texto, imagens ou arquivos da área de transferência como um novo arquivo.",
+        "es": "Guarde texto, imágenes o archivos del portapapeles como un archivo nuevo."
+      },
+      "selection": {
+        "files": false,
+        "folders": true,
+        "multiple": false,
+        "background": true
+      },
+      "mime": [
+        "inode/directory"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [
+        "pillow"
+      ],
+      "capabilities": [
+        "context-menu",
+        "window"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "paste-into-file.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "text editor",
+            "archive manager"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "paste-into-file.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "preview-panel",
+      "version": "1.0",
+      "icon": "view-reveal-symbolic",
+      "name": {
+        "en": "Preview Panel",
+        "pt-BR": "Painel de pré-visualização",
+        "es": "Panel de vista previa"
+      },
+      "description": {
+        "en": "Preview documents, images, audio and video in a side panel.",
+        "pt-BR": "Pré-visualize documentos, imagens, áudio e vídeo em um painel lateral.",
+        "es": "Previsualice documentos, imágenes, audio y video en un panel lateral."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": false,
+        "background": true
+      },
+      "mime": [
+        "*/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [
+        "pillow",
+        "cairo",
+        "ffmpeg",
+        "ffmpegthumbnailer",
+        "poppler"
+      ],
+      "capabilities": [
+        "context-menu",
+        "window",
+        "native-panel"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "preview-panel.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "Sushi",
+            "Nautilus previewer"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "preview-panel.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "progress-mirror",
+      "version": "1.0",
+      "icon": "dialog-information-symbolic",
+      "name": {
+        "en": "Progress Mirror",
+        "pt-BR": "Espelho de progresso",
+        "es": "Espejo de progreso"
+      },
+      "description": {
+        "en": "Mirror file operation progress in a standalone window.",
+        "pt-BR": "Espelhe o progresso de operações de arquivo em uma janela separada.",
+        "es": "Refleje el progreso de operaciones de archivo en una ventana separada."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": true,
+        "background": true
+      },
+      "mime": [
+        "*/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "window",
+        "native-hook"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "progress-mirror.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "Nautilus native progress"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "progress-mirror.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "search-content",
+      "version": "1.0",
+      "icon": "edit-find-symbolic",
+      "name": {
+        "en": "Search Content",
+        "pt-BR": "Pesquisar conteúdo",
+        "es": "Buscar contenido"
+      },
+      "description": {
+        "en": "Search and replace text inside folders with ripgrep.",
+        "pt-BR": "Pesquise e substitua texto dentro de pastas com ripgrep.",
+        "es": "Busque y reemplace texto dentro de carpetas con ripgrep."
+      },
+      "selection": {
+        "files": false,
+        "folders": true,
+        "multiple": false,
+        "background": true
+      },
+      "mime": [
+        "inode/directory"
+      ],
+      "dependencies": [
+        "python3",
+        "ripgrep"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "window"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "search-content.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "grep",
+            "ripgrep"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "search-content.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "terminal-tools",
+      "version": "1.0",
+      "icon": "utilities-terminal-symbolic",
+      "name": {
+        "en": "Terminal Tools",
+        "pt-BR": "Ferramentas de terminal",
+        "es": "Herramientas de terminal"
+      },
+      "description": {
+        "en": "Run scripts in a terminal and open terminals that follow the current folder.",
+        "pt-BR": "Execute scripts em um terminal e abra terminais que seguem a pasta atual.",
+        "es": "Ejecute scripts en una terminal y abra terminales que siguen la carpeta actual."
+      },
+      "selection": {
+        "files": true,
+        "folders": true,
+        "multiple": false,
+        "background": true
+      },
+      "mime": [
+        "*/*"
+      ],
+      "dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "window",
+        "native-hook"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "terminal-tools.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "recommended",
+          "reason": {
+            "en": "Adds capabilities that the file manager does not provide natively.",
+            "pt-BR": "Adiciona recursos que o gerenciador de arquivos não oferece nativamente.",
+            "es": "Añade capacidades que el gestor de archivos no ofrece de forma nativa."
+          },
+          "native_equivalents": [
+            "Open Terminal extension"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "terminal-tools.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "video-to-audio",
+      "version": "1.0",
+      "icon": "audio-x-generic",
+      "name": {
+        "en": "Video to Audio",
+        "pt-BR": "Vídeo para áudio",
+        "es": "Video a audio"
+      },
+      "description": {
+        "en": "Extract audio tracks from video files.",
+        "pt-BR": "Extraia faixas de áudio de arquivos de vídeo.",
+        "es": "Extraiga pistas de audio de archivos de video."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "video/*"
+      ],
+      "dependencies": [
+        "python3",
+        "ffmpeg"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "video-to-audio.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "extract-audio",
+          "handler": "core.ops.media:extract_audio",
+          "label": {
+            "en": "Extract audio",
+            "pt-BR": "Extrair áudio",
+            "es": "Extraer audio"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "format",
+              "type": "choice",
+              "required": false,
+              "help": "",
+              "default": "mp3",
+              "choices": [
+                "mp3",
+                "aac",
+                "flac",
+                "wav",
+                "ogg",
+                "opus",
+                "m4a"
+              ]
+            },
+            {
+              "name": "output_dir",
+              "type": "path",
+              "required": false,
+              "help": ""
+            },
+            {
+              "name": "overwrite",
+              "type": "boolean",
+              "required": false,
+              "help": "",
+              "default": false
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "redundant",
+          "reason": {
+            "en": "Overlaps with another extension or a native capability.",
+            "pt-BR": "Sobreposto a outra extensão ou a um recurso nativo.",
+            "es": "Se solapa con otra extensión o una capacidad nativa."
+          },
+          "native_equivalents": [
+            "ffmpeg -vn"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "video-to-audio.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "video-tools",
+      "version": "1.0",
+      "icon": "video-x-generic",
+      "name": {
+        "en": "Video Tools",
+        "pt-BR": "Ferramentas de vídeo",
+        "es": "Herramientas de video"
+      },
+      "description": {
+        "en": "Convert videos and extract audio with FFmpeg.",
+        "pt-BR": "Converta vídeos e extraia áudio com FFmpeg.",
+        "es": "Convierta videos y extraiga audio con FFmpeg."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "video/*"
+      ],
+      "dependencies": [
+        "python3",
+        "ffmpeg"
+      ],
+      "optional_dependencies": [],
+      "capabilities": [
+        "context-menu",
+        "headless"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "video-tools.py"
+        }
+      },
+      "actions": [
+        {
+          "id": "convert-video",
+          "handler": "core.ops.media:convert",
+          "label": {
+            "en": "Convert video",
+            "pt-BR": "Converter vídeo",
+            "es": "Convertir video"
+          },
+          "selection": {
+            "files": true,
+            "folders": false,
+            "multiple": true,
+            "background": false
+          },
+          "args": [
+            {
+              "name": "format",
+              "type": "string",
+              "required": true,
+              "help": "Target format, e.g. mp4, mkv, webm"
+            },
+            {
+              "name": "output_dir",
+              "type": "path",
+              "required": false,
+              "help": ""
+            },
+            {
+              "name": "quality",
+              "type": "integer",
+              "required": false,
+              "help": "",
+              "default": 92
+            },
+            {
+              "name": "overwrite",
+              "type": "boolean",
+              "required": false,
+              "help": "",
+              "default": false
+            }
+          ],
+          "destructive": false,
+          "headless": true
+        }
+      ],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "FFmpeg",
+            "HandBrake"
+          ]
+        }
+      },
+      "capability_requirements": [
+        "local-files"
+      ],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "video-tools.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    },
+    {
+      "id": "watermark-pdf",
+      "version": "1.0",
+      "icon": "application-pdf",
+      "name": {
+        "en": "Watermark PDF",
+        "pt-BR": "Marca d'água em PDF",
+        "es": "Marca de agua en PDF"
+      },
+      "description": {
+        "en": "Apply text or image watermarks to PDF files.",
+        "pt-BR": "Aplique marcas d'água de texto ou imagem em arquivos PDF.",
+        "es": "Aplique marcas de agua de texto o imagen a archivos PDF."
+      },
+      "selection": {
+        "files": true,
+        "folders": false,
+        "multiple": true,
+        "background": false
+      },
+      "mime": [
+        "application/pdf"
+      ],
+      "dependencies": [
+        "python3",
+        "ghostscript",
+        "pypdf"
+      ],
+      "optional_dependencies": [
+        "cairo",
+        "imagemagick"
+      ],
+      "capabilities": [
+        "context-menu",
+        "window"
+      ],
+      "adapters": {
+        "nautilus": {
+          "support": "full",
+          "entrypoint": "watermark-pdf.py"
+        }
+      },
+      "actions": [],
+      "conflicts": [],
+      "recommendation": {
+        "nautilus": {
+          "relevance": "optional",
+          "reason": {
+            "en": "Useful for specific workflows; optional for most users.",
+            "pt-BR": "Útil para fluxos específicos; opcional para a maioria dos usuários.",
+            "es": "Útil para flujos específicos; opcional para la mayoría de los usuarios."
+          },
+          "native_equivalents": [
+            "pdftk",
+            "qpdf"
+          ]
+        }
+      },
+      "capability_requirements": [],
+      "dependency_policy": "shared",
+      "migration": {
+        "legacy_entrypoint": "watermark-pdf.py",
+        "legacy_install_path": "~/.local/share/nautilus-python/extensions",
+        "config_paths": []
+      }
+    }
+  ]
+}
