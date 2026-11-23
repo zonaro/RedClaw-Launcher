@@ -1,1 +1,7 @@
 deb-installer.py usr/share/zonaro-nautilus-extensions/
+deb_package.py usr/share/zonaro-nautilus-extensions/
+deb_extract.py usr/share/zonaro-nautilus-extensions/
+deb_install.py usr/share/zonaro-nautilus-extensions/
+deb_desktop.py usr/share/zonaro-nautilus-extensions/
+deb_icons.py usr/share/zonaro-nautilus-extensions/
+deb_launchers.py usr/share/zonaro-nautilus-extensions/

@@ -1,4 +1,4 @@
-# Provisional compatibility matrix — RedClaw File Tools
+# Provisional compatibility matrix — RedClaw Launcher
 
 > **Initial implementation only.** Based on the existing Nautilus installer catalog and the first portable action adapters, not a complete manual desktop QA campaign. See issue #58. Full = original Nautilus plugin; Partial = only a selected portable subset; — = not ported. A technically compatible extension can still be redundant on a particular desktop.
 

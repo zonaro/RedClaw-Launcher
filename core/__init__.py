@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 #
-# RedClaw File Tools - shared core
+# RedClaw Launcher - shared core
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 

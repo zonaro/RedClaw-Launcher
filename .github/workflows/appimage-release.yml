@@ -98,7 +98,7 @@ jobs:
             exit 0
           fi
           cat > /tmp/redclaw-release-notes.md <<EOF
-          ## RedClaw File Tools $VERSION
+          ## RedClaw Launcher $VERSION
 
           Linux x86_64 AppImage for managing RedClaw file-manager extensions.
 
@@ -125,5 +125,5 @@ jobs:
             "dist/RedClaw_File_Tools-$VERSION-x86_64.AppImage" \
             "dist/RedClaw_File_Tools-$VERSION-x86_64.AppImage.sha256" \
             --target "${{ github.sha }}" \
-            --title "RedClaw File Tools $VERSION" \
+            --title "RedClaw Launcher $VERSION" \
             --notes-file /tmp/redclaw-release-notes.md

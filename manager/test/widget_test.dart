@@ -2,13 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redclaw_file_tools/main.dart';
 
-Map<String, dynamic> demoInventory() {
+Map<String, dynamic> demoInventory({bool gnomeDetected = true}) {
   final managers = [
     {'id': 'nautilus', 'binary': 'nautilus', 'name': 'Nautilus', 'detected': true},
     {'id': 'dolphin', 'binary': 'dolphin', 'name': 'Dolphin', 'detected': true},
   ];
+  final gnomeAddons = [
+    {
+      'id': 'markdown-sticky-notes',
+      'name': 'Markdown Sticky Notes',
+      'description': 'Create desktop sticky notes using Markdown.',
+      'category': 'Notes',
+      'kind': 'shell-extension',
+      'repo': 'zonaro/markdown-sticky-notes',
+      'ref': 'master',
+      'uuid': 'notes@redclaw.com.br',
+      'status': 'not_installed',
+      'enabled': null,
+      'requires_network': true,
+      'privileged_step': false,
+      'restart_hint': 'log_out',
+    },
+    {
+      'id': 'web-search-provider',
+      'name': 'Web Search Provider',
+      'description': 'Add web search to the GNOME Shell.',
+      'category': 'Search',
+      'kind': 'search-provider',
+      'repo': 'zonaro/gnome-web-search-provider',
+      'ref': 'master',
+      'uuid': null,
+      'status': 'installed',
+      'enabled': true,
+      'requires_network': true,
+      'privileged_step': true,
+      'restart_hint': 'log_out',
+    },
+  ];
   return {
-    'product': 'RedClaw File Tools',
+    'product': 'RedClaw Launcher',
     'file_managers': managers,
     'extensions': List.generate(30, (i) => {
       'id': 'tool-$i',
@@ -27,6 +59,13 @@ Map<String, dynamic> demoInventory() {
         },
       },
     }),
+    'gnome': {
+      'detected': gnomeDetected,
+      'missing': gnomeDetected ? <String>[] : ['gnome-shell'],
+      'reason': gnomeDetected ? '' : 'gnome-shell was not found on PATH',
+      'shell_version': '51.1',
+      'addons': gnomeAddons,
+    },
   };
 }
 
@@ -53,7 +92,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('RedClaw File Tools'), findsOneWidget);
+      expect(find.text('RedClaw Launcher').first, findsOneWidget);
       expect(find.byType(CustomScrollView), findsOneWidget);
       expect(find.text('Nautilus'), findsWidgets);
       expect(tester.takeException(), isNull);
@@ -95,6 +134,7 @@ void main() {
     expect(find.textContaining('Partial support'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
   testWidgets('Enabled state is independent for Nautilus and Dolphin', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1080, 700);
@@ -141,4 +181,91 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('GNOME Extensions tab exists and switches', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 720);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: ManagerHome(
+        language: 'en',
+        onLanguageChange: (_) {},
+        inventoryLoader: () async => demoInventory(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    // Starts on File Tools tab (title shows file tools, gnome subtitle absent)
+    expect(find.text('RedClaw Launcher').first, findsOneWidget);
+    expect(find.textContaining('GNOME add-ons installed for your user'), findsNothing);
+
+    // Switch to GNOME Extensions tab via the extension icon segment
+    await tester.tap(find.byIcon(Icons.extension_outlined).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('GNOME Extensions').first, findsOneWidget);
+    expect(find.textContaining('GNOME add-ons installed for your user'), findsOneWidget);
+    expect(find.text('Markdown Sticky Notes'), findsOneWidget);
+    expect(find.text('Web Search Provider'), findsOneWidget);
+    expect(find.text('Ambiente GNOME válido detectado.'), findsNothing);
+    expect(find.text('Valid GNOME environment detected.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('GNOME buttons disabled when environment not detected',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 720);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: ManagerHome(
+        language: 'en',
+        onLanguageChange: (_) {},
+        inventoryLoader: () async => demoInventory(gnomeDetected: false),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.extension_outlined).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('No valid GNOME environment detected.'), findsOneWidget);
+    expect(find.textContaining('gnome-shell was not found on PATH'), findsOneWidget);
+
+    // Install button must be disabled
+    final installBtn = tester.widget<FilledButton>(
+        find.byKey(const Key('gnome-install-markdown-sticky-notes')));
+    expect(installBtn.onPressed, isNull);
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('GNOME install enabled when environment detected',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 720);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: ManagerHome(
+        language: 'en',
+        onLanguageChange: (_) {},
+        inventoryLoader: () async => demoInventory(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.extension_outlined).last);
+    await tester.pumpAndSettle();
+
+    final installBtn = tester.widget<FilledButton>(
+        find.byKey(const Key('gnome-install-markdown-sticky-notes')));
+    expect(installBtn.onPressed, isNotNull);
+
+    expect(tester.takeException(), isNull);
+  });
 }

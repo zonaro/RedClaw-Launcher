@@ -71,9 +71,11 @@ Package: zonaro-nautilus-deb-installer
 Architecture: all
 Depends: ${misc:Depends}, python3, python3-nautilus, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-nautilus-4.0, zonaro-nautilus-common, policykit-1 | polkitd
 Description: install .deb packages graphically from Nautilus
- Right-click a .deb file to inspect its metadata, check for missing
- dependencies and install it with real-time output, authenticating through
- pkexec.
+  Right-click a .deb file to inspect its metadata, check for missing
+  dependencies and install it with real-time output. Uses APT through pkexec
+  when available, otherwise installs relocatable applications for the current
+  user with automatic launcher and icon discovery, without running Debian
+  maintainer scripts or resolving system dependencies.
 
 Package: zonaro-nautilus-dev-tools-minify
 Architecture: all

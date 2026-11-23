@@ -28,6 +28,10 @@ import os
 import subprocess
 import threading
 import locale
+import shlex
+
+from deb_install import install_user, native_install_command
+from deb_package import package_info
 
 import gi
 gi.require_version("Gtk",     "4.0")
@@ -164,15 +168,23 @@ else:
 # Helpers
 # ---------------------------------------------------------------------------
 
+T["portable_info"] = {
+    "pt": "Sem APT: instalação isolada para este usuário, sem senha. Dependências, serviços e scripts Debian não serão instalados; a compatibilidade do aplicativo não é garantida.",
+    "es": "Sin APT: instalación aislada para este usuario, sin contraseña. No se instalarán dependencias, servicios ni scripts de Debian; la compatibilidad de la aplicación no está garantizada.",
+    "fr": "Sans APT : installation isolée pour cet utilisateur, sans mot de passe. Dépendances, services et scripts Debian non installés ; compatibilité de l'application non garantie.",
+    "de": "Ohne APT: isolierte Installation für diesen Benutzer, ohne Passwort. Debian-Abhängigkeiten, Dienste und Skripte werden nicht installiert; Anwendungskompatibilität nicht garantiert.",
+}.get(_lang[:2], "Without APT: isolated installation for this user, without a password. Debian dependencies, services and scripts are not installed; application compatibility is not guaranteed.")
+
 def _nautilus_window():
     app = Gtk.Application.get_default()
     return app.get_active_window() if app else None
 
-def _check_deps(path):
-    """Retourne la liste des dépendances manquantes via apt-get --simulate."""
+def _check_deps(path, apt):
+    """Inspect native dependencies only when an APT capability is present."""
     try:
+        pkg_name = _pkg_info(path)[0]
         out = subprocess.check_output(
-            ["apt-get", "install", "--simulate", "--no-install-recommends", path],
+            [apt, "install", "--simulate", "--no-install-recommends", os.path.abspath(path)],
             stderr=subprocess.STDOUT).decode(errors="replace")
         deps = []
         for line in out.splitlines():
@@ -182,19 +194,6 @@ def _check_deps(path):
                 pkg = parts[1]
                 ver = parts[2] if len(parts) > 2 else ""
                 # Exclure le paquet lui-même
-                pkg_name = os.path.basename(path).split("_")[0]
-                if pkg != pkg_name:
-                    deps.append(f"{pkg} {ver}".strip())
-        return deps
-    except subprocess.CalledProcessError as e:
-        # apt-get --simulate peut retourner une erreur non bloquante
-        deps = []
-        for line in (e.output or b"").decode(errors="replace").splitlines():
-            if line.startswith("Inst "):
-                parts = line.split()
-                pkg = parts[1]
-                ver = parts[2] if len(parts) > 2 else ""
-                pkg_name = os.path.basename(path).split("_")[0]
                 if pkg != pkg_name:
                     deps.append(f"{pkg} {ver}".strip())
         return deps
@@ -203,16 +202,9 @@ def _check_deps(path):
 
 
 def _pkg_info(path):
-    """Retourne (name, version, description) via dpkg-deb."""
+    """Read package information on any distribution, without dpkg-deb."""
     try:
-        out = subprocess.check_output(
-            ["dpkg-deb", "-f", path, "Package", "Version", "Description"],
-            stderr=subprocess.DEVNULL).decode(errors="replace")
-        info = {}
-        for line in out.splitlines():
-            if ":" in line:
-                k, v = line.split(":", 1)
-                info[k.strip()] = v.strip()
+        info = package_info(path)
         name    = info.get("Package", os.path.basename(path))
         version = info.get("Version", "")
         desc    = info.get("Description", "")
@@ -236,6 +228,8 @@ class DebInstallerWindow(Adw.Window):
         self._process    = None
         self._cancelled  = False
         self._done       = False
+        self._running    = False
+        self._native_command = native_install_command(deb_path)
 
         tv  = Adw.ToolbarView()
         hdr = Adw.HeaderBar()
@@ -398,14 +392,19 @@ class DebInstallerWindow(Adw.Window):
     # ── Dépendances ───────────────────────────────────────────────────────────
 
     def _load_deps(self):
-        deps = _check_deps(self._deb_path)
+        deps = _check_deps(self._deb_path, self._native_command[1]) if self._native_command else None
         GLib.idle_add(self._show_deps, deps)
 
     def _show_deps(self, deps):
         # Supprimer le spinner
         self._deps_box.remove(self._deps_loading_box)
 
-        if deps is None:
+        if not self._native_command:
+            lbl = Gtk.Label(label=T["portable_info"])
+            lbl.set_halign(Gtk.Align.START)
+            lbl.set_wrap(True)
+            self._deps_box.append(lbl)
+        elif deps is None:
             lbl = Gtk.Label(label=T["deps_error"])
             lbl.set_halign(Gtk.Align.START)
             lbl.add_css_class("dim-label")
@@ -443,28 +442,39 @@ class DebInstallerWindow(Adw.Window):
     # ── Installation ──────────────────────────────────────────────────────────
 
     def _on_install(self, _):
+        if self._done or self._running:
+            return
+        self._running = True
         self._btn_install.set_sensitive(False)
         self._btn_cancel.set_sensitive(True)
         self._status_lbl.set_text(T["installing"])
-        self._append_text(f"$ pkexec apt install -y {self._deb_path}\n", self._tag_dim)
+        text = ("$ " + shlex.join(self._native_command)
+                if self._native_command else T["portable_info"])
+        self._append_text(text + "\n", self._tag_dim)
         threading.Thread(target=self._run_install, daemon=True).start()
 
     def _run_install(self):
         try:
-            self._process = subprocess.Popen(
-                ["pkexec", "apt", "install", "-y", self._deb_path],
+            if not self._native_command:
+                install_user(self._deb_path,
+                             log=lambda text: GLib.idle_add(self._append_text, text),
+                             cancelled=lambda: self._cancelled)
+                GLib.idle_add(self._on_done, True, False)
+                return
+            with subprocess.Popen(
+                self._native_command,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
                 bufsize=1,
-            )
-            for line in self._process.stdout:
-                if self._cancelled:
-                    break
-                GLib.idle_add(self._append_text, line)
-
-            self._process.wait()
-            rc = self._process.returncode
+            ) as process:
+                self._process = process
+                for line in process.stdout:
+                    if self._cancelled:
+                        break
+                    GLib.idle_add(self._append_text, line)
+                rc = process.wait()
+            self._process = None
 
             if self._cancelled:
                 GLib.idle_add(self._on_done, False, True)
@@ -473,12 +483,17 @@ class DebInstallerWindow(Adw.Window):
             else:
                 GLib.idle_add(self._on_done, False, False)
 
+        except InterruptedError:
+            GLib.idle_add(self._on_done, False, True)
         except Exception as e:
             GLib.idle_add(self._append_text, f"\n{e}\n", self._tag_err)
             GLib.idle_add(self._on_done, False, False)
 
     def _on_done(self, success, cancelled):
+        if self._done:
+            return
         self._done = True
+        self._running = False
         self._btn_cancel.set_visible(False)
         self._btn_install.set_visible(False)
         self._btn_close.set_visible(True)
@@ -500,7 +515,7 @@ class DebInstallerWindow(Adw.Window):
                 self._process.terminate()
             except Exception:
                 pass
-        if not self._done:
+        if not self._done and not self._running:
             self._on_done(False, True)
 
 # ---------------------------------------------------------------------------

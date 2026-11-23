@@ -1,18 +1,20 @@
-# 🦀 RedClaw File Tools
+# 🦀 RedClaw Launcher
 
-**RedClaw File Tools** is an evolving collection of Linux file-manager extensions managed by a multilingual **Flutter AppImage**. It preserves the original Nautilus Python extensions while introducing independent installation for other file managers.
+**RedClaw Launcher** is an evolving collection of Linux file-manager extensions managed by a multilingual **Flutter AppImage**. It preserves the original Nautilus Python extensions while introducing independent installation for other file managers.
 
 > **Current status:** the universal manager and build workflow are the initial implementation. Nautilus retains the original plugins; Dolphin, Nemo, Caja, Thunar and (experimental) PCManFM-Qt currently support only selected portable actions. See [universal architecture and limitations](docs/universal/architecture.md). Do not interpret compatibility as full feature parity.
 
 ## AppImage manager
 
-GitHub Releases: [Download RedClaw File Tools](https://github.com/zonaro/RedClaw-File-Tools/releases).
+GitHub Releases: [Download RedClaw Launcher](https://github.com/zonaro/RedClaw-File-Tools/releases).
 
 The manager detects **all installed supported file managers**, lets you choose one, recommends extensions based on each manager's capabilities, previews missing host dependencies and installs, updates or removes **each extension independently for each manager**. It supports **Portuguese (BR), English, Spanish, French and German**.
 
 The AppImage may be closed after installation; menus run from user-local files. On Linux, system dependencies are installed through apt, dnf, pacman or zypper after confirmation (using PolicyKit for privileges). Other package managers require manual handling for now. Unmanaged legacy installations are protected from overwrites.
 
 ### Development
+
+Work tracking: [GitHub Project](https://github.com/users/zonaro/projects/6).
 
 ```bash
 python3 backend/redclaw.py --json inventory
@@ -163,7 +165,7 @@ ao mesmo tempo na mesma máquina.
 | 🔗 **Merge PDF** | `nautilus-merge-pdf` | Merge multiple PDFs into one |
 | 🔏 **Watermark PDF** | `nautilus-watermark-pdf` | Secure watermarking with flattening |
 | 🔍 **Preview Panel** | `nautilus-preview-panel` | Dynamic file preview panel |
-| 📦 **Deb Installer** | `nautilus-deb-installer` | Visual `.deb` installer with real-time output |
+| 📦 **Deb Installer** | `nautilus-deb-installer` | APT installation or isolated per-user applications, with automatic launchers and icons |
 | 🔎 **Search & Replace** | `nautilus-search-content` | Real text search & replace using grep/ripgrep |
 | 🎵 **Video to Audio** | `nautilus-video-to-audio` | Extract audio from videos (MP3, M4A, OGG, OPUS, FLAC, WAV) |
 | 🎬 **Video Tools** | `zonaro-nautilus-video-tools` | Convert videos + extract audio (MP3, M4A, Opus, FLAC, WAV) with batch progress |
@@ -185,6 +187,19 @@ ao mesmo tempo na mesma máquina.
 | 🔧 **Common** | `nautilus-extensions-tof-common` | Shared linker script (installed automatically) |
 
 > 🌍 All extensions support **French 🇫🇷 · English 🇬🇧 · German 🇩🇪 · Spanish 🇪🇸 · Portuguese (BR) 🇧🇷**.
+
+### Installing `.deb` applications on other distributions
+
+The Deb Installer detects `apt`/`apt-get`, not a distribution name. With APT it
+keeps the native authenticated installation. Without APT it installs relocatable
+applications under `$XDG_DATA_HOME/redclaw-file-tools/deb/<package>` (default:
+`~/.local/share/redclaw-file-tools/deb/<package>`) and registers their `.desktop`
+entries in the current user's applications menu. Packaged launchers, executable
+paths and icons are detected automatically, including multiple applications.
+
+This fallback needs neither root nor `dpkg`. It does **not** run Debian scripts,
+install system dependencies or guarantee compatibility with every Debian binary.
+See [installation behavior, safety and limitations](docs/deb-installer.md).
 
 ---
 
@@ -243,7 +258,7 @@ All packages install scripts into a dedicated namespace:
 └── ...
 ```
 
-The shared **`nautilus-extensions-tof-common`** package handles symlink creation for every user at session start via `xdg-autostart`. The **RedClaw File Tools Flutter manager** now manages extension activation per file manager, while preserving the existing shared-package workflow.
+The shared **`nautilus-extensions-tof-common`** package handles symlink creation for every user at session start via `xdg-autostart`. The **RedClaw Launcher Flutter manager** now manages extension activation per file manager, while preserving the existing shared-package workflow.
 
 If an extension is disabled (moved to `~/.local/share/nautilus-python/extensions/disabled/` by the manager), the link will **not** be recreated at next login — your preference is respected.
 
@@ -560,7 +575,7 @@ Run scripts straight from the Nautilus context menu and drop into a terminal in 
 ## ⚙️ Managing extensions with the Flutter app
 
 The legacy Nautilus context-menu Extensions Manager has been retired.
-**RedClaw File Tools** now provides independent installation, update,
+**RedClaw Launcher** now provides independent installation, update,
 enable/disable and removal per file manager, with a safety check before
 changing user files. Older Nautilus installations can be imported explicitly;
 shared helpers and preferences are preserved. The retired legacy manager can

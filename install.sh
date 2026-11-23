@@ -119,6 +119,7 @@ slug_desc() {
 slug_files() {
   case "$1" in
     edit-with)            echo "nautilus_edit_ext.py";;
+    deb-installer)        echo "deb-installer.py deb_package.py deb_extract.py deb_install.py deb_desktop.py deb_icons.py deb_launchers.py";;
     folder-color-revival) echo "folder-color-revival.py folder_icon_editor.py folder_icon_theme.py folder_icon_project.py folder_icon_catalog.py name_to_color.py color_database.json";;
     audio-tools|video-tools|media-converter)
                           echo "$1.py media_dialogs.py";;

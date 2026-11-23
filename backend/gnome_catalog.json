@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "product": "RedClaw GNOME Add-ons",
+  "languages": ["pt", "en", "es", "fr", "de"],
+  "addons": [
+    {
+      "id": "markdown-sticky-notes",
+      "name": {
+        "pt": "Notas Autoadesivas em Markdown",
+        "en": "Markdown Sticky Notes",
+        "es": "Notas Adhesivas Markdown",
+        "fr": "Notes Autocollantes Markdown",
+        "de": "Markdown-Notizzettel"
+      },
+      "description": {
+        "pt": "Crie notas autoadesivas na área de trabalho usando Markdown. Suporta formatação rica, imagens e sincronização opcional.",
+        "en": "Create desktop sticky notes using Markdown. Supports rich formatting, images, and optional sync.",
+        "es": "Crea notas adhesivas de escritorio usando Markdown. Compatible con formato enriquecido, imágenes y sincronización opcional.",
+        "fr": "Créez des notes autocollantes de bureau avec Markdown. Prend en charge le formatage riche, les images et la synchronisation optionnelle.",
+        "de": "Erstellen Sie Desktop-Notizzettel mit Markdown. Unterstützt reichhaltige Formatierung, Bilder und optionale Synchronisierung."
+      },
+      "category": "Notes",
+      "kind": "shell-extension",
+      "repo": "zonaro/markdown-sticky-notes",
+      "ref": "master",
+      "archive_url": "https://github.com/{repo}/archive/refs/heads/{ref}.tar.gz",
+      "uuid": "notes@redclaw.com.br",
+      "requires_network": true,
+      "restart_hint": "log_out",
+      "privileged_step": false,
+      "install_steps": [
+        {
+          "id": "copy_extension",
+          "label": "Copy extension files",
+          "privileged": false
+        },
+        {
+          "id": "compile_schemas",
+          "label": "Compile GSettings schemas",
+          "privileged": false
+        },
+        {
+          "id": "enable_extension",
+          "label": "Enable GNOME Shell extension",
+          "privileged": false
+        }
+      ],
+      "uninstall_steps": [
+        {
+          "id": "disable_extension",
+          "label": "Disable GNOME Shell extension",
+          "privileged": false
+        },
+        {
+          "id": "remove_files",
+          "label": "Remove extension files",
+          "privileged": false
+        }
+      ],
+      "enable_steps": [
+        {
+          "id": "enable_extension",
+          "label": "Enable GNOME Shell extension",
+          "privileged": false
+        }
+      ],
+      "disable_steps": [
+        {
+          "id": "disable_extension",
+          "label": "Disable GNOME Shell extension",
+          "privileged": false
+        }
+      ],
+      "payload_patterns": {
+        "extension_root": "extension/",
+        "copy": [
+          "metadata.json",
+          "*.js",
+          "stylesheet.css",
+          "icons/**",
+          "schemas/org.gnome.shell.extensions.sticky-notes.gschema.xml"
+        ],
+        "from_archive_root": ["LICENSE"]
+      },
+      "destination": "{data_home}/gnome-shell/extensions/{uuid}/"
+    },
+    {
+      "id": "web-search-provider",
+      "name": {
+        "pt": "Provedor de Busca Web",
+        "en": "Web Search Provider",
+        "es": "Proveedor de Búsqueda Web",
+        "fr": "Fournisseur de Recherche Web",
+        "de": "Web-Suchanbieter"
+      },
+      "description": {
+        "pt": "Adicione busca na web ao shell do GNOME. Configure motores de busca, atalhos e privacidade.",
+        "en": "Add web search to the GNOME Shell. Configure search engines, shortcuts, and privacy.",
+        "es": "Añada búsqueda web al Shell de GNOME. Configure motores de búsqueda, atajos y privacidad.",
+        "fr": "Ajoutez la recherche web au GNOME Shell. Configurez les moteurs de recherche, raccourcis et confidentialité.",
+        "de": "Fügen Sie Websuche zur GNOME Shell hinzu. Konfigurieren Sie Suchmaschinen, Tastenkombinationen und Datenschutz."
+      },
+      "category": "Search",
+      "kind": "search-provider",
+      "repo": "zonaro/gnome-web-search-provider",
+      "ref": "master",
+      "archive_url": "https://github.com/{repo}/archive/refs/heads/{ref}.tar.gz",
+      "uuid": null,
+      "requires_network": true,
+      "restart_hint": "log_out",
+      "privileged_step": true,
+      "install_steps": [
+        {
+          "id": "copy_python_package",
+          "label": "Copy Python package",
+          "privileged": false
+        },
+        {
+          "id": "create_wrappers",
+          "label": "Create wrapper scripts",
+          "privileged": false
+        },
+        {
+          "id": "install_schema",
+          "label": "Install GSettings schema",
+          "privileged": false
+        },
+        {
+          "id": "install_desktop",
+          "label": "Install desktop entry",
+          "privileged": false
+        },
+        {
+          "id": "install_dbus_service",
+          "label": "Install D-Bus service",
+          "privileged": false
+        },
+        {
+          "id": "install_search_provider_ini",
+          "label": "Install search provider configuration",
+          "privileged": false
+        },
+        {
+          "id": "update_desktop_database",
+          "label": "Update desktop database",
+          "privileged": false
+        },
+        {
+          "id": "privileged_copy_search_provider",
+          "label": "Copy search provider to system directory (optional)",
+          "privileged": true
+        }
+      ],
+      "uninstall_steps": [
+        {
+          "id": "remove_search_provider_ini",
+          "label": "Remove search provider configuration",
+          "privileged": false
+        },
+        {
+          "id": "remove_dbus_service",
+          "label": "Remove D-Bus service",
+          "privileged": false
+        },
+        {
+          "id": "remove_desktop",
+          "label": "Remove desktop entry",
+          "privileged": false
+        },
+        {
+          "id": "remove_schema",
+          "label": "Remove GSettings schema",
+          "privileged": false
+        },
+        {
+          "id": "remove_wrappers",
+          "label": "Remove wrapper scripts",
+          "privileged": false
+        },
+        {
+          "id": "remove_python_package",
+          "label": "Remove Python package",
+          "privileged": false
+        },
+        {
+          "id": "update_desktop_database",
+          "label": "Update desktop database",
+          "privileged": false
+        }
+      ],
+      "enable_steps": [],
+      "disable_steps": [],
+      "payload_patterns": {
+        "python_package_root": "src/gnome_web_search_provider/",
+        "data_files": {
+          "schemas/org.gnome.WebSearch.SearchProvider.gschema.xml": "{data_home}/glib-2.0/schemas/",
+          "data/org.gnome.WebSearch.SearchProviderConfig.desktop": "{data_home}/applications/",
+          "data/org.gnome.WebSearch.SearchProvider.service": "{data_home}/dbus-1/services/",
+          "data/org.gnome.WebSearch.SearchProvider.ini": "{data_home}/gnome-shell/search-providers/"
+        }
+      },
+      "destination": "{user_site}/gnome_web_search_provider/",
+      "wrappers": {
+        "bin_dir": "{data_home}/../../bin",
+        "scripts": [
+          {
+            "name": "gnome-web-search-provider",
+            "module": "gnome_web_search_provider",
+            "function": null
+          },
+          {
+            "name": "gnome-web-search-provider-config",
+            "module": "gnome_web_search_provider.config_app",
+            "function": "main"
+          },
+          {
+            "name": "gnome-web-search-provider-cli",
+            "module": "gnome_web_search_provider.cli",
+            "function": "main"
+          }
+        ]
+      },
+      "privileged_destination": "/usr/local/share/gnome-shell/search-providers/org.gnome.WebSearch.SearchProvider.ini",
+      "preserve_on_uninstall": [
+        "{config_home}/gnome-web-search-provider/",
+        "{cache_home}/gnome-web-search-provider/"
+      ]
+    }
+  ]
+}

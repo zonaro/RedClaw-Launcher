@@ -1,6 +1,6 @@
 # Optional AI Watermarks add-on
 
-The **Remove AI Watermarks** add-on is based on the user-facing actions from [zonaro/remove-ai-watermarks-contextmenu](https://github.com/zonaro/remove-ai-watermarks-contextmenu). It is an optional part of RedClaw File Tools, **not** part of the 30 base extensions.
+The **Remove AI Watermarks** add-on is based on the user-facing actions from [zonaro/remove-ai-watermarks-contextmenu](https://github.com/zonaro/remove-ai-watermarks-contextmenu). It is an optional part of RedClaw Launcher, **not** part of the 30 base extensions.
 
 ## Features
 
@@ -22,7 +22,7 @@ Menu adapters:
 
 | File manager | Integration |
 | --- | --- |
-| Nautilus | User-local scripts under `~/.local/share/nautilus/scripts/RedClaw File Tools/AI Watermarks/` |
+| Nautilus | User-local scripts under `~/.local/share/nautilus/scripts/RedClaw Launcher/AI Watermarks/` |
 | Dolphin | KDE ServiceMenu `.desktop` entries |
 | Nemo | Nemo `.nemo_action` entries |
 | Caja | User-local Caja scripts |

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import adapters
 import dependencies
+import gnome
 
 
 def _home(env_key: str, fallback: str) -> Path:
@@ -153,6 +154,7 @@ def inventory() -> dict:
                 legacy_manager_path().parent / "disabled/extensions-manager.py"
             )
         ),
+        "gnome": gnome.inventory(),
         "extension_language": extension_language(),
     }
 

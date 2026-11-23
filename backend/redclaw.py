@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RedClaw File Tools JSON CLI. Host Python; independent from any AppImage lifetime."""
+"""RedClaw Launcher JSON CLI. Host Python; independent from any AppImage lifetime."""
 from __future__ import annotations
 
 import argparse
@@ -8,12 +8,13 @@ import os
 import sys
 
 import engine
+import gnome
 import portable
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="redclaw-file-tools",
-        description="Manage RedClaw File Tools extensions per file manager")
+        description="Manage RedClaw Launcher extensions per file manager")
     parser.add_argument("--json", action="store_true", help="Machine-readable output")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("inventory")
@@ -36,6 +37,19 @@ def main(argv: list[str] | None = None) -> int:
     operation.add_argument("slug")
     operation.add_argument("action")
     operation.add_argument("paths", nargs="*")
+    for cmd in ("gnome-install", "gnome-uninstall"):
+        command = sub.add_parser(cmd)
+        command.add_argument("--slug", required=True)
+        command.add_argument("--yes", action="store_true")
+        command.add_argument("--approve-download", action="store_true")
+        command.add_argument("--allow-privileged", action="store_true")
+    for cmd in ("gnome-enable", "gnome-disable"):
+        command = sub.add_parser(cmd)
+        command.add_argument("--slug", required=True)
+        command.add_argument("--yes", action="store_true")
+    sub.add_parser("gnome-inventory")
+    gnome_plan = sub.add_parser("gnome-plan")
+    gnome_plan.add_argument("--slug", required=True)
     args = parser.parse_args(argv)
     as_json = args.json
     try:
@@ -54,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
                 "payload_exists": engine.payload_dir().is_dir(),
             }}
         elif args.command == "version":
-            data = {"product": "RedClaw File Tools",
+            data = {"product": "RedClaw Launcher",
                     "version": os.environ.get("REDCLAW_VERSION", "development")}
         elif args.command == "language":
             data = engine.set_extension_language(args.set) if args.set is not None else {
@@ -75,6 +89,21 @@ def main(argv: list[str] | None = None) -> int:
             data = engine.adopt_legacy(args.fm, args.slug, confirmed=args.yes)
         elif args.command == "retire-legacy-manager":
             data = engine.retire_legacy_manager(confirmed=args.yes)
+        elif args.command == "gnome-inventory":
+            data = gnome.inventory()
+        elif args.command == "gnome-plan":
+            data = gnome.plan(args.slug)
+        elif args.command == "gnome-install":
+            data = gnome.install(args.slug, confirmed=args.yes,
+                                 approve_download=args.approve_download,
+                                 allow_privileged=args.allow_privileged)
+        elif args.command == "gnome-uninstall":
+            data = gnome.uninstall(args.slug, confirmed=args.yes,
+                                   allow_privileged=args.allow_privileged)
+        elif args.command == "gnome-enable":
+            data = gnome.set_enabled(args.slug, enabled=True, confirmed=args.yes)
+        elif args.command == "gnome-disable":
+            data = gnome.set_enabled(args.slug, enabled=False, confirmed=args.yes)
         else:
             data = {"ok": True, "outputs": portable.run(args.slug, args.action, args.paths)}
         if as_json:
@@ -86,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         if as_json:
             print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
         else:
-            print(f"RedClaw File Tools: {exc}", file=sys.stderr)
+            print(f"RedClaw Launcher: {exc}", file=sys.stderr)
         return 1
 
 

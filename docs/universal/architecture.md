@@ -1,4 +1,4 @@
-# RedClaw File Tools — universal architecture (initial implementation)
+# RedClaw Launcher — universal architecture (initial implementation)
 
 ## Scope and status
 

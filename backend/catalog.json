@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "product": "RedClaw File Tools",
+  "product": "RedClaw Launcher",
   "languages": [
     "pt_BR",
     "en",
@@ -364,15 +364,21 @@
       "name": "DEB Installer",
       "category": "System",
       "files": [
-        "deb-installer.py"
+        "deb-installer.py",
+        "deb_package.py",
+        "deb_extract.py",
+        "deb_install.py",
+        "deb_desktop.py",
+        "deb_icons.py",
+        "deb_launchers.py"
       ],
       "dependencies": [],
       "portable_actions": [],
       "compatibility": {
         "nautilus": {
           "support": "full",
-          "recommendation": "conditional",
-          "reason": "Only useful on Debian-based distributions."
+          "recommendation": "recommended",
+          "reason": "Uses APT when available, otherwise installs relocatable applications for the current user."
         },
         "dolphin": {
           "support": "unsupported",

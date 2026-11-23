@@ -38,7 +38,7 @@ SCHEMA_VERSION = 1
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=PROGRAM,
-        description="File-manager independent runner for RedClaw File Tools extensions.",
+        description="File-manager independent runner for RedClaw Launcher extensions.",
     )
     parser.add_argument("--version", action="version", version=f"{PROGRAM} {__version__}")
     parser.add_argument("--catalog", help="path to an alternative catalog JSON")
