@@ -5,7 +5,7 @@ use adw::gtk;
 use adw::prelude::*;
 use adw::{glib, Application, ApplicationWindow};
 use serde_json::Value;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
@@ -77,6 +77,10 @@ struct Ui {
     projects: gtk::Box,
     inventory: Rc<RefCell<Option<Value>>>,
     selected_manager: Rc<RefCell<String>>,
+    search: gtk::SearchEntry,
+    filter: gtk::ComboBoxText,
+    language: gtk::ComboBoxText,
+    busy: Rc<Cell<bool>>,
 }
 
 impl Ui {
@@ -116,72 +120,114 @@ impl Ui {
     fn render_files(&self) {
         Self::clear(&self.files);
         Self::heading(&self.files, "Extensões de arquivos",
-            "Ferramentas do Nautilus e outros gerenciadores, instaladas pelo backend Python.");
+            "Gerencie separadamente cada extensão do catálogo para Nautilus e outros gerenciadores.");
         let inventory = self.inventory.borrow();
         let Some(data) = inventory.as_ref() else { return; };
         let managers = data["file_managers"].as_array();
-        let choices = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let controls = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         if let Some(managers) = managers {
             if self.selected_manager.borrow().is_empty() {
-                let preferred = managers.iter().find(|m| value(m, "id") == "nautilus")
+                let desktop = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default().to_lowercase();
+                let defaults = [("plasma", "dolphin"), ("kde", "dolphin"), ("gnome", "nautilus"),
+                    ("cinnamon", "nemo"), ("mate", "caja"), ("xfce", "thunar"),
+                    ("lxqt", "pcmanfm-qt")];
+                let wanted = defaults.iter().find(|(desktop_name, _)| desktop.contains(desktop_name))
+                    .map(|(_, name)| *name);
+                let preferred = managers.iter().find(|m| m["detected"] == true && Some(value(m,"id")) == wanted)
+                    .or_else(|| managers.iter().find(|m| m["detected"] == true))
                     .or_else(|| managers.first());
-                if let Some(first) = preferred {
-                    *self.selected_manager.borrow_mut() = value(first, "id").into();
-                }
+                if let Some(first) = preferred { *self.selected_manager.borrow_mut() = value(first, "id").into(); }
             }
             for manager in managers {
                 let id = value(manager, "id").to_owned();
-                let button = gtk::Button::with_label(value(manager, "name"));
-                if id == *self.selected_manager.borrow() {
-                    button.add_css_class("suggested-action");
-                }
+                let detected = manager["detected"] == true;
+                let title = if detected { value(manager,"name").to_owned() }
+                    else { format!("{} · ausente", value(manager,"name")) };
+                let button = gtk::Button::with_label(&title);
+                if id == *self.selected_manager.borrow() { button.add_css_class("suggested-action"); }
                 let ui = self.clone();
                 button.connect_clicked(move |_| {
                     *ui.selected_manager.borrow_mut() = id.clone();
                     ui.render_files();
                 });
-                choices.append(&button);
+                controls.append(&button);
             }
         }
-        self.files.append(&choices);
+        self.files.append(&controls);
+        if data["legacy_manager_present"] == true {
+            let legacy = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            let notice = gtk::Label::new(Some("Gerenciador antigo detectado no Nautilus."));
+            notice.set_wrap(true);
+            legacy.append(&notice);
+            let button = gtk::Button::with_label("Aposentar gerenciador antigo…");
+            let ui = self.clone();
+            button.connect_clicked(move |_| ui.retire_legacy_manager());
+            legacy.append(&button);
+            self.files.append(&legacy);
+        }
         let fm = self.selected_manager.borrow().clone();
+        let detected = managers.and_then(|list| list.iter().find(|m| value(m,"id") == fm))
+            .is_some_and(|m| m["detected"] == true);
+        if !detected {
+            let notice = gtk::Label::new(Some(
+                "Gerenciador não instalado. Instale-o no sistema para habilitar as operações."));
+            notice.set_wrap(true);
+            self.files.append(&notice);
+        }
         let list = gtk::ListBox::new();
         list.set_selection_mode(gtk::SelectionMode::None);
         list.add_css_class("boxed-list");
+        let search = self.search.text().to_string().to_lowercase();
+        let filter = self.filter.active_id().map(|s| s.to_string()).unwrap_or_else(|| "all".into());
+        let mut entries: Vec<&Value> = data["extensions"].as_array()
+            .map(|list| list.iter().collect()).unwrap_or_default();
+        fn rank(recommendation: &str) -> i32 {
+            match recommendation { "recommended" => 0, "optional" => 1, "conditional" => 2,
+                "redundant" => 3, "incompatible" => 4, _ => 9 }
+        }
+        entries.sort_by(|a,b| {
+            rank(value(&a["compatibility"][fm.as_str()],"recommendation"))
+                .cmp(&rank(value(&b["compatibility"][fm.as_str()],"recommendation")))
+                .then_with(|| value(a,"name").cmp(value(b,"name")))
+        });
         let mut count = 0;
-        if let Some(entries) = data["extensions"].as_array() {
-            for item in entries {
-                let support = value(&item["compatibility"][fm.as_str()], "support");
-                let status = value(&item["compatibility"][fm.as_str()], "status");
-                if support == "unsupported" { continue; }
-                let title = value(item, "name");
-                let category = value(item, "category");
-                let subtitle = format!("{category} · {support} · {}", status_label(status));
-                let row = adw::ActionRow::builder().title(title).subtitle(subtitle.as_str()).build();
-                let slug = value(item, "id").to_string();
-                let protected = matches!(status, "external" | "external_disabled" | "modified");
-                if !protected {
-                    if status == "not_installed" || status == "installed" {
-                        self.action_button(&row, if status == "installed" { "Atualizar" } else { "Instalar" },
-                            Target::File(fm.clone()), slug.clone(), Operation::Install);
-                    }
-                    if matches!(status, "installed" | "disabled") {
-                        self.action_button(&row, if status == "disabled" { "Ativar" } else { "Desativar" },
-                            Target::File(fm.clone()), slug.clone(),
-                            if status == "disabled" { Operation::Enable } else { Operation::Disable });
-                        self.action_button(&row, "Remover", Target::File(fm.clone()), slug.clone(), Operation::Remove);
-                    }
+        for item in entries {
+            let title = value(item,"name");
+            let slug = value(item,"id");
+            if !format!("{title} {slug}").to_lowercase().contains(&search) { continue; }
+            let compatibility = &item["compatibility"][fm.as_str()];
+            let status = value(compatibility,"status");
+            let support = value(compatibility,"support");
+            let recommendation = value(compatibility,"recommendation");
+            if filter == "installed" && !matches!(status, "installed" | "disabled") { continue; }
+            if filter == "recommended" && recommendation != "recommended" { continue; }
+            let detail = format!("{} · {} · {} · {}\n{}",
+                value(item,"category"), support, recommendation, status_label(status),
+                value(compatibility,"reason"));
+            let row = adw::ActionRow::builder().title(title).subtitle(detail.as_str()).build();
+            let slug = slug.to_owned();
+            let can_manage = detected && support != "unsupported"
+                && !matches!(status, "external" | "external_disabled" | "modified");
+            if can_manage {
+                if matches!(status, "not_installed" | "installed") {
+                    self.action_button(&row, if status == "installed" { "Atualizar" } else { "Instalar" },
+                        Target::File(fm.clone()), slug.clone(), Operation::Install);
                 }
-                if matches!(status, "external" | "external_disabled") && fm == "nautilus" {
-                    self.action_button(&row, "Importar", Target::File(fm.clone()), slug, Operation::Adopt);
+                if matches!(status, "installed" | "disabled") {
+                    self.action_button(&row, if status == "disabled" { "Ativar" } else { "Desativar" },
+                        Target::File(fm.clone()), slug.clone(),
+                        if status == "disabled" { Operation::Enable } else { Operation::Disable });
+                    self.action_button(&row, "Remover", Target::File(fm.clone()), slug.clone(), Operation::Remove);
                 }
-                list.append(&row);
-                count += 1;
             }
+            if detected && matches!(status,"external" | "external_disabled") && fm == "nautilus" {
+                self.action_button(&row, "Importar", Target::File(fm.clone()), slug, Operation::Adopt);
+            }
+            list.append(&row);
+            count += 1;
         }
         if count == 0 {
-            let message = gtk::Label::new(Some("Nenhuma ferramenta compatível detectada."));
-            self.files.append(&message);
+            self.files.append(&gtk::Label::new(Some("Nenhuma extensão corresponde aos filtros.")));
         } else { self.files.append(&list); }
     }
     fn render_gnome(&self) {
@@ -209,20 +255,54 @@ impl Ui {
                 .title(value(addon, "name")).subtitle(subtitle.as_str()).build();
             let protected = matches!(status, "external" | "modified");
             if detected && !protected {
-                if matches!(status, "not_installed" | "installed") {
-                    self.action_button(&row, if status == "installed" { "Atualizar" } else { "Instalar" },
+                if status == "not_installed" {
+                    self.action_button(&row, "Instalar",
                         Target::Gnome, slug.clone(), Operation::Install);
                 }
-                if matches!(status, "installed" | "disabled") {
+                if matches!(status, "installed" | "disabled") && value(addon,"kind") == "shell-extension" {
                     self.action_button(&row, if status == "disabled" { "Ativar" } else { "Desativar" },
                         Target::Gnome, slug.clone(),
                         if status == "disabled" { Operation::Enable } else { Operation::Disable });
+                }
+                if matches!(status, "installed" | "disabled") {
                     self.action_button(&row, "Remover", Target::Gnome, slug, Operation::Remove);
                 }
             }
             list.append(&row);
         }
         self.gnome.append(&list);
+    }
+    fn retire_legacy_manager(&self) {
+        if self.busy.replace(true) { return; }
+        let dialog = gtk::Dialog::with_buttons(
+            Some("Aposentar gerenciador antigo"), Some(&self.window),
+            gtk::DialogFlags::MODAL, &[
+                ("Cancelar", gtk::ResponseType::Cancel),
+                ("Remover do menu", gtk::ResponseType::Accept),
+            ]);
+        let notice = gtk::Label::new(Some(
+            "O gerenciador antigo será separado do menu do Nautilus. Um backup é preservado; as demais extensões ficam intactas."));
+        notice.set_wrap(true);
+        notice.set_margin_top(18);
+        notice.set_margin_bottom(18);
+        notice.set_margin_start(18);
+        notice.set_margin_end(18);
+        dialog.content_area().append(&notice);
+        let ui = self.clone();
+        dialog.connect_response(move |dialog,response| {
+            if response == gtk::ResponseType::Accept {
+                let after = ui.clone();
+                background(|| backend(&["retire-legacy-manager".into(),"--yes".into()]), move |result| {
+                    after.busy.set(false);
+                    match result {
+                        Ok(_) => { after.notify("Gerenciador antigo desativado com backup."); after.refresh(); }
+                        Err(err) => after.notify(&format!("Erro: {err}")),
+                    }
+                });
+            } else { ui.busy.set(false); }
+            dialog.close();
+        });
+        dialog.present();
     }
     fn action_button(&self, row: &adw::ActionRow, title: &str,
                      target: Target, slug: String, operation: Operation) {
@@ -232,6 +312,7 @@ impl Ui {
         row.add_suffix(&button);
     }
     fn prepare(&self, target: Target, slug: String, operation: Operation) {
+        if self.busy.replace(true) { return; }
         // Compute a read-only plan before any installation; every mutation is
         // confirmed via a native modal dialog.
         if operation == Operation::Install || (matches!(target, Target::Gnome) && operation == Operation::Remove) {
@@ -244,7 +325,7 @@ impl Ui {
             self.status.set_text("Verificando requisitos…");
             background(move || backend(&args), move |result| match result {
                 Ok(plan) => ui.confirm(target, slug, operation, Some(plan)),
-                Err(err) => ui.notify(&format!("Não foi possível planejar: {err}")),
+                Err(err) => { ui.busy.set(false); ui.notify(&format!("Não foi possível planejar: {err}")); },
             });
         } else {
             self.confirm(target, slug, operation, None);
@@ -290,16 +371,23 @@ impl Ui {
                 let unresolved = deps["unresolved"].as_array().cloned().unwrap_or_default();
                 let conflicts = plan["conflicts"].as_array().cloned().unwrap_or_default();
                 let external = deps["external_tools"].as_array().cloned().unwrap_or_default();
-                blocked = !unresolved.is_empty() || !conflicts.is_empty() || !external.is_empty();
+                blocked = !unresolved.is_empty() || !conflicts.is_empty();
                 if !missing.is_empty() {
                     let notice = gtk::Label::new(Some(&format!("Dependências ausentes: {missing:?}")));
                     notice.set_wrap(true);
                     content.append(&notice);
                     content.append(&deps_check);
                 }
+                if !external.is_empty() {
+                    let notice = gtk::Label::new(Some(&format!(
+                        "Ferramentas externas: {external:?}. Podem baixar aplicativos e modelos adicionais.")));
+                    notice.set_wrap(true);
+                    content.append(&notice);
+                    content.append(&download_check);
+                }
                 if blocked {
                     content.append(&gtk::Label::new(Some(
-                        "Há conflitos, ferramentas externas ou dependências não resolvidas; instalação bloqueada.")));
+                        "Há conflitos ou dependências não resolvidas; instalação bloqueada.")));
                 }
             }
             if matches!(target, Target::Gnome) {
@@ -327,13 +415,31 @@ impl Ui {
                 if operation == Operation::Install && matches!(target, Target::Gnome)
                     && !download_check.is_active() {
                     ui.notify("É necessário autorizar o download antes de instalar.");
+                    ui.busy.set(false);
                     dialog.close();
                     return;
                 }
-                if operation == Operation::Install && matches!(target, Target::Gnome)
+                if matches!(target, Target::Gnome)
                     && plan.as_ref().map(|p| p["privileged_required"] == true).unwrap_or(false)
                     && !admin_check.is_active() {
                     ui.notify("É necessário autorizar as etapas administrativas.");
+                    ui.busy.set(false);
+                    dialog.close();
+                    return;
+                }
+                let missing_deps = plan.as_ref().is_some_and(|p| p["dependencies"]["missing"]
+                    .as_array().is_some_and(|deps| !deps.is_empty()));
+                let external = plan.as_ref().is_some_and(|p| p["dependencies"]["external_tools"]
+                    .as_array().is_some_and(|deps| !deps.is_empty()));
+                if operation == Operation::Install && missing_deps && !deps_check.is_active() {
+                    ui.notify("Autorize as dependências para continuar.");
+                    ui.busy.set(false);
+                    dialog.close();
+                    return;
+                }
+                if operation == Operation::Install && external && !download_check.is_active() {
+                    ui.notify("Autorize o download das ferramentas externas para continuar.");
+                    ui.busy.set(false);
                     dialog.close();
                     return;
                 }
@@ -341,52 +447,148 @@ impl Ui {
                                        download_check.is_active(), admin_check.is_active());
                 ui.status.set_text("Executando operação…");
                 let after = ui.clone();
-                background(move || backend(&args), move |result| match result {
-                    Ok(_) => { after.notify("Operação concluída."); after.refresh(); }
-                    Err(err) => after.notify(&format!("Erro: {err}")),
+                background(move || backend(&args), move |result| {
+                    after.busy.set(false);
+                    match result {
+                        Ok(_) => { after.notify("Operação concluída."); after.refresh(); }
+                        Err(err) => after.notify(&format!("Erro: {err}")),
+                    }
                 });
-            }
+            } else { ui.busy.set(false); }
             dialog.close();
         });
         dialog.present();
     }
     fn discover(&self) {
-        self.status.set_text("Buscando projetos com topic redclaw-hub…");
+        Self::clear(&self.projects);
+        Self::heading(&self.projects, "Meus projetos",
+            "Repositórios zonaro com topic redclaw-hub. Instalação automática apenas para releases AppImage com SHA-256.");
         let ui = self.clone();
-        background(discover_repositories, move |result| {
-            Ui::clear(&ui.projects);
-            Ui::heading(&ui.projects, "Repositórios RedClaw",
-                "Descoberta automática via GitHub Topic redclaw-hub, restrita a zonaro. A instalação requer um adaptador de pacote validado.");
+        background(|| backend(&["projects-discover".into()]), move |result| {
             match result {
-                Ok(repos) if repos.is_empty() => {
-                    ui.projects.append(&gtk::Label::new(Some(
-                        "Nenhum repositório com a topic redclaw-hub foi encontrado.")));
-                }
-                Ok(repos) => {
+                Ok(data) => {
+                    if data["projects"].as_array().is_some_and(|items| items.is_empty()) {
+                        ui.projects.append(&gtk::Label::new(Some(
+                            "Nenhum projeto marcado com redclaw-hub. Adicione essa topic nos repositórios que deseja distribuir.")));
+                    }
                     let list = gtk::ListBox::new();
                     list.add_css_class("boxed-list");
                     list.set_selection_mode(gtk::SelectionMode::None);
-                    for repo in repos {
-                        let title = value(&repo, "name");
-                        let desc = value(&repo, "description");
-                        let url = value(&repo, "html_url").to_string();
-                        let row = adw::ActionRow::builder().title(title).subtitle(desc).build();
-                        let button = gtk::Button::with_label("GitHub");
-                        button.connect_clicked(move |_| {
-                            let _ = gtk::gio::AppInfo::launch_default_for_uri(
-                                &url, None::<&gtk::gio::AppLaunchContext>);
-                        });
-                        row.add_suffix(&button);
+                    for repo in data["projects"].as_array().into_iter().flatten() {
+                        let name = value(repo,"id").to_owned();
+                        let status = value(repo,"status");
+                        let subtitle = format!("{} · {} · {}",
+                            value(repo,"description"), value(repo,"type"), status_label(status));
+                        let row = adw::ActionRow::builder()
+                            .title(value(repo,"name")).subtitle(subtitle.as_str()).build();
+                        let url = value(repo,"url").to_owned();
+                        if url.starts_with("https://github.com/zonaro/") {
+                            let open = gtk::Button::with_label("GitHub");
+                            open.connect_clicked(move |_| {
+                                let _ = gtk::gio::AppInfo::launch_default_for_uri(
+                                    &url, None::<&gtk::gio::AppLaunchContext>);
+                            });
+                            row.add_suffix(&open);
+                        }
+                        if matches!(status,"not_installed" | "installed") {
+                            let install = gtk::Button::with_label(
+                                if status == "installed" { "Atualizar" } else { "Instalar" });
+                            let current = ui.clone();
+                            let slug = name.clone();
+                            install.connect_clicked(move |_| current.prepare_project(slug.clone(), false));
+                            row.add_suffix(&install);
+                        }
+                        if status == "installed" {
+                            let remove = gtk::Button::with_label("Remover");
+                            let current = ui.clone();
+                            remove.connect_clicked(move |_| current.prepare_project(name.clone(), true));
+                            row.add_suffix(&remove);
+                        }
                         list.append(&row);
                     }
                     ui.projects.append(&list);
                 }
-                Err(err) => ui.projects.append(&gtk::Label::new(Some(&format!(
-                    "Não foi possível consultar o GitHub: {err}")))),
+                Err(err) => ui.notify(&format!("GitHub: {err}")),
             }
         });
     }
+    fn prepare_project(&self, name: String, remove: bool) {
+        if self.busy.replace(true) { return; }
+        if remove {
+            self.confirm_project(name, true, None);
+        } else {
+            let ui = self.clone();
+            background(move || backend(&["projects-plan".into(), "--repo".into(), name.clone()]),
+                move |result| match result {
+                    Ok(plan) => ui.confirm_project(value(&plan,"id").to_owned(), false, Some(plan)),
+                    Err(err) => {
+                        ui.busy.set(false);
+                        ui.notify(&format!("Este projeto não possui AppImage instalável: {err}"));
+                    }
+                });
+        }
+    }
+    fn confirm_project(&self, name: String, remove: bool, plan: Option<Value>) {
+        let title = if remove { "Remover projeto?" } else { "Instalar AppImage deste projeto?" };
+        let dialog = gtk::Dialog::with_buttons(Some(title), Some(&self.window),
+            gtk::DialogFlags::MODAL, &[
+                ("Cancelar", gtk::ResponseType::Cancel),
+                (if remove { "Remover" } else { "Instalar" }, gtk::ResponseType::Accept),
+            ]);
+        dialog.set_default_size(520,-1);
+        let area = dialog.content_area();
+        area.set_spacing(10);
+        area.set_margin_top(15);
+        area.set_margin_bottom(15);
+        area.set_margin_start(15);
+        area.set_margin_end(15);
+        let detail = if let Some(plan) = &plan {
+            format!("Repositório: {}\nRelease: {}\nArquivo: {}\nSHA-256: {}\n\nO checksum verifica a integridade, não a confiabilidade do publicador.",
+                    value(plan,"repo"), value(plan,"tag"), value(plan,"asset"), value(plan,"sha256"))
+        } else {
+            format!("Remover a instalação do projeto {name} gerenciada pelo RedClaw? Arquivos modificados serão protegidos.")
+        };
+        let label = gtk::Label::new(Some(&detail));
+        label.set_wrap(true);
+        label.set_selectable(true);
+        label.set_xalign(0.0);
+        area.append(&label);
+        let approval = gtk::CheckButton::with_label("Autorizo baixar e instalar este executável do GitHub.");
+        if !remove { area.append(&approval); }
+        let ui = self.clone();
+        dialog.connect_response(move |dialog, response| {
+            if response == gtk::ResponseType::Accept {
+                if !remove && !approval.is_active() {
+                    ui.busy.set(false);
+                    ui.notify("Autorize o download antes de instalar.");
+                    dialog.close();
+                    return;
+                }
+                let args = if remove {
+                    vec!["projects-uninstall".into(),"--repo".into(),name.clone(),"--yes".into()]
+                } else {
+                    let plan = plan.as_ref().expect("install requires prior plan");
+                    vec!["projects-install".into(),"--repo".into(),name.clone(),
+                        "--tag".into(),value(plan,"tag").into(),
+                        "--sha256".into(),value(plan,"sha256").into(),
+                        "--yes".into(),"--approve-download".into()]
+                };
+                let after = ui.clone();
+                background(move || backend(&args), move |result| {
+                    after.busy.set(false);
+                    match result {
+                        Ok(_) => { after.notify("Projeto atualizado."); after.discover(); }
+                        Err(err) => after.notify(&format!("Não foi possível instalar o projeto: {err}")),
+                    }
+                });
+            } else { ui.busy.set(false); }
+            dialog.close();
+        });
+        dialog.present();
+    }
 }
+
+
 #[derive(Clone)]
 enum Target { Gnome, File(String) }
 impl Target {
@@ -435,23 +637,6 @@ fn status_label(status: &str) -> &str {
         _ => status,
     }
 }
-fn discover_repositories() -> Result<Vec<Value>, String> {
-    // Only repos owned by zonaro: do not trust arbitrary GitHub search matches.
-    let output = Command::new("curl")
-        .args(["--fail", "--silent", "--show-error", "--max-time", "15",
-               "-H", "User-Agent: redclaw-launcher",
-               "-H", "Accept: application/vnd.github+json",
-               "--get", "--data-urlencode",
-               "q=user:zonaro topic:redclaw-hub archived:false",
-               "--data-urlencode", "per_page=100",
-               "https://api.github.com/search/repositories"])
-        .output().map_err(|e| e.to_string())?;
-    if !output.status.success() { return Err("GitHub indisponível ou limite da API atingido".into()); }
-    let body: Value = serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
-    Ok(body["items"].as_array().into_iter().flatten()
-        .filter(|repo| value(&repo["owner"], "login") == "zonaro")
-        .cloned().collect())
-}
 fn scrolled(container: &gtk::Box) -> gtk::ScrolledWindow {
     let scroll = gtk::ScrolledWindow::new();
     scroll.set_vexpand(true);
@@ -474,6 +659,15 @@ fn main() {
         let header = adw::HeaderBar::new();
         let refresh = gtk::Button::from_icon_name("view-refresh-symbolic");
         header.pack_end(&refresh);
+        let language = gtk::ComboBoxText::new();
+        for (id, title) in [("pt","PT-BR"), ("en","EN"), ("es","ES"), ("fr","FR"), ("de","DE")] {
+            language.append(Some(id), title);
+        }
+        let locale = std::env::var("LANG").unwrap_or_default().to_lowercase();
+        language.set_active_id(Some(if locale.starts_with("pt") { "pt" }
+            else if locale.starts_with("es") { "es" } else if locale.starts_with("fr") { "fr" }
+            else if locale.starts_with("de") { "de" } else { "en" }));
+        header.pack_end(&language);
         layout.append(&header);
         let switcher = gtk::StackSwitcher::new();
         switcher.set_halign(gtk::Align::Center);
@@ -481,9 +675,23 @@ fn main() {
         let stack = gtk::Stack::new();
         stack.set_vexpand(true);
         let files = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        let files_view = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        let search = gtk::SearchEntry::new();
+        search.set_placeholder_text(Some("Buscar extensões…"));
+        let filter = gtk::ComboBoxText::new();
+        filter.append(Some("all"), "Todas");
+        filter.append(Some("recommended"), "Recomendadas");
+        filter.append(Some("installed"), "Instaladas");
+        filter.set_active_id(Some("all"));
+        let file_toolbar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        search.set_hexpand(true);
+        file_toolbar.append(&search);
+        file_toolbar.append(&filter);
+        files_view.append(&file_toolbar);
+        files_view.append(&files);
         let gnome = gtk::Box::new(gtk::Orientation::Vertical, 12);
         let projects = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        stack.add_titled(&scrolled(&files), Some("files"), "Arquivos");
+        stack.add_titled(&scrolled(&files_view), Some("files"), "Arquivos");
         stack.add_titled(&scrolled(&gnome), Some("gnome"), "GNOME");
         stack.add_titled(&scrolled(&projects), Some("projects"), "GitHub");
         switcher.set_stack(Some(&stack));
@@ -498,7 +706,23 @@ fn main() {
             window: window.clone(), overlay, status, files, gnome, projects,
             inventory: Rc::new(RefCell::new(None)),
             selected_manager: Rc::new(RefCell::new(String::new())),
+            search: search.clone(), filter: filter.clone(), language: language.clone(),
+            busy: Rc::new(Cell::new(false)),
         };
+        let search_ui = ui.clone();
+        search.connect_search_changed(move |_| search_ui.render_files());
+        let filter_ui = ui.clone();
+        filter.connect_changed(move |_| filter_ui.render_files());
+        let language_ui = ui.clone();
+        language.connect_changed(move |combo| {
+            let Some(code) = combo.active_id() else { return; };
+            let ui = language_ui.clone();
+            let args = vec!["language".into(), "--set".into(), code.to_string()];
+            background(move || backend(&args), move |result| match result {
+                Ok(_) => ui.refresh(),
+                Err(err) => ui.notify(&format!("Idioma: {err}")),
+            });
+        });
         let refresh_ui = ui.clone();
         refresh.connect_clicked(move |_| { refresh_ui.refresh(); refresh_ui.discover(); });
         ui.refresh();
