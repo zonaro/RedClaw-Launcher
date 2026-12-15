@@ -1,0 +1,10 @@
+[package]
+name = "redclaw_file_tools"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Native GTK4/libadwaita manager for RedClaw Linux and GNOME extensions"
+
+[dependencies]
+adw = { package = "libadwaita", version = "0.9" }
+serde_json = "1.0"

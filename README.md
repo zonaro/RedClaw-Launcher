@@ -1,6 +1,6 @@
 # 🦀 RedClaw Launcher
 
-**RedClaw Launcher** is an evolving collection of Linux file-manager extensions managed by a multilingual **Flutter AppImage**. It preserves the original Nautilus Python extensions while introducing independent installation for other file managers.
+**RedClaw Launcher** is an evolving collection of Linux file-manager extensions managed by a native **Rust / GTK4 / libadwaita AppImage**. It preserves the original Nautilus Python extensions while introducing independent installation for other file managers.
 
 > **Current status:** the universal manager and build workflow are the initial implementation. Nautilus retains the original plugins; Dolphin, Nemo, Caja, Thunar and (experimental) PCManFM-Qt currently support only selected portable actions. See [universal architecture and limitations](docs/universal/architecture.md). Do not interpret compatibility as full feature parity.
 
@@ -20,7 +20,7 @@ Work tracking: [GitHub Project](https://github.com/users/zonaro/projects/6).
 python3 backend/redclaw.py --json inventory
 python3 -m unittest discover -s backend/tests -p 'test_*.py' -v
 cd manager
-flutter run -d linux
+cargo run
 ```
 
 ### Build and versioning
@@ -29,7 +29,7 @@ flutter run -d linux
 bash scripts/build-appimage.sh
 ```
 
-Builds are named `YY.DDD.HHMM` using the **America/Sao_Paulo** date and time at compilation. CI runs [the AppImage release workflow](.github/workflows/appimage-release.yml), publishes `RedClaw_File_Tools-<version>-x86_64.AppImage`, and creates **English-language GitHub Releases** with SHA-256 checksums.
+The native manager is in `manager/src/main.rs`; the original Python backend and Nautilus extension scripts remain intact. The GitHub tab automatically discovers repositories tagged `redclaw-hub` under `zonaro`. Discovery does not execute untrusted install scripts; support for installing new standalone formats is still pending.\n\nBuilds are named `YY.DDD.HHMM` using the **America/Sao_Paulo** date and time at compilation. CI runs [the AppImage release workflow](.github/workflows/appimage-release.yml), publishes `RedClaw_File_Tools-<version>-x86_64.AppImage`, and creates **English-language GitHub Releases** with SHA-256 checksums.
 
 **Optional AI watermark integration:** tracked in [#72](https://github.com/zonaro/RedClaw-File-Tools/issues/72); it is not installed with the default extensions.
 

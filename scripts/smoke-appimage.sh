@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CI smoke: launch the *packaged* AppImage in Xvfb, inspect its live window and
-# reject the all-black/misplaced Flutter surface that widget tests cannot catch.
+# reject a blank native GTK window in the packaged executable.
 set -euo pipefail
 if (( $# != 1 )); then
   echo "Usage: $0 /absolute/path/RedClaw...AppImage" >&2
@@ -34,9 +34,9 @@ export XDG_CACHE_HOME="$WORK/cache"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
 
 "$APPIMAGE" --redclaw-diagnostics > "$WORK/diagnostics.txt"
-grep -q 'Skia' "$WORK/diagnostics.txt" || {
+grep -q 'GTK4 / libadwaita' "$WORK/diagnostics.txt" || {
   cat "$WORK/diagnostics.txt"
-  echo "Renderer diagnostics missing Skia default" >&2
+  echo "Native GTK4 runtime diagnostics missing" >&2
   exit 1
 }
 "$APPIMAGE" > "$WORK/app.log" 2>&1 &
@@ -61,7 +61,7 @@ fi
 
 sleep 3
 import -window "$window" "$WORK/window.png" || {
-  echo "Could not capture Flutter window" >&2
+  echo "Could not capture GTK window" >&2
   cat "$WORK/app.log" >&2
   exit 1
 }
@@ -72,7 +72,7 @@ import sys
 image = Image.open(sys.argv[1]).convert("RGB")
 width, height = image.size
 if width < 500 or height < 350:
-    raise SystemExit(f"Unexpectedly small Flutter window: {width}x{height}")
+    raise SystemExit(f"Unexpectedly small GTK window: {width}x{height}")
 # The native titlebar may be black depending on the WM; ignore its upper edge.
 pixels = image.crop((8, min(height-1, 65), width-8, height-8)).getdata()
 count = 0
