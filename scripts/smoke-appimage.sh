@@ -34,6 +34,8 @@ export XDG_CACHE_HOME="$WORK/cache"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
 
 "$APPIMAGE" --redclaw-diagnostics > "$WORK/diagnostics.txt"
+"$APPIMAGE" --redclaw-self-test > "$WORK/backend-smoke.txt"
+grep -q 'Bundled RedClaw backend inventory OK' "$WORK/backend-smoke.txt"
 grep -q 'GTK4 / libadwaita' "$WORK/diagnostics.txt" || {
   cat "$WORK/diagnostics.txt"
   echo "Native GTK4 runtime diagnostics missing" >&2

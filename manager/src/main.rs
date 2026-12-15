@@ -652,7 +652,8 @@ impl Ui {
                     entry.set_hexpand(true);
                     let button = gtk::Button::with_label("Adicionar à lista");
                     let register_ui = ui.clone();
-                    button.connect_clicked(move |_| register_ui.register_project(entry.text().to_string()));
+                    let selected_repo = entry.clone();
+                    button.connect_clicked(move |_| register_ui.register_project(selected_repo.text().to_string()));
                     add_row.append(&entry);
                     add_row.append(&button);
                     ui.projects.append(&add_row);

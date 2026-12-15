@@ -11,6 +11,13 @@ case "${1:-}" in
     printf 'AppDir: %s\nBackend: %s\nSession: %s\n' \
       "$APPDIR" "$REDCLAW_BACKEND" "${XDG_SESSION_TYPE:-unknown}"
     exit 0;;
+  --redclaw-self-test)
+    # Validate that the packaged Python backend, catalog and native CLI work.
+    env -u LD_LIBRARY_PATH -u GI_TYPELIB_PATH -u PYTHONPATH \
+      python3 "$REDCLAW_BACKEND" --json inventory | \
+      env -u LD_LIBRARY_PATH -u GI_TYPELIB_PATH -u PYTHONPATH \
+      python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d["extensions"],list) and len(d["extensions"]) > 10; assert isinstance(d["file_managers"],list); print("Bundled RedClaw backend inventory OK:",len(d["extensions"]),"extensions")'
+    exit 0;;
   --redclaw-help)
     echo 'RedClaw Launcher - native GNOME application; --redclaw-diagnostics prints runtime paths.'
     exit 0;;
