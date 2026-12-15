@@ -156,6 +156,7 @@ def inventory() -> dict:
         ),
         "gnome": gnome.inventory(),
         "extension_language": extension_language(),
+        "custom_nautilus": __import__("custom_nautilus").inventory(),
     }
 
 

@@ -154,6 +154,13 @@ impl Ui {
             }
         }
         self.files.append(&controls);
+        if self.selected_manager.borrow().as_str() == "nautilus" {
+            let import = gtk::Button::with_label("Importar extensão .py local…");
+            import.set_halign(gtk::Align::Start);
+            let ui = self.clone();
+            import.connect_clicked(move |_| ui.pick_custom_file());
+            self.files.append(&import);
+        }
         if data["legacy_manager_present"] == true {
             let legacy = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             let notice = gtk::Label::new(Some("Gerenciador antigo detectado no Nautilus."));
@@ -229,6 +236,33 @@ impl Ui {
         if count == 0 {
             self.files.append(&gtk::Label::new(Some("Nenhuma extensão corresponde aos filtros.")));
         } else { self.files.append(&list); }
+        if fm == "nautilus" {
+            let custom = &data["custom_nautilus"]["items"];
+            if let Some(items) = custom.as_array() {
+                if !items.is_empty() {
+                    Self::heading(&self.files, "Extensões Python locais",
+                        "Arquivos .py importados manualmente, sem executar scripts de instalação.");
+                    let local_list = gtk::ListBox::new();
+                    local_list.add_css_class("boxed-list");
+                    local_list.set_selection_mode(gtk::SelectionMode::None);
+                    for item in items {
+                        let name = value(item,"name");
+                        let status = value(item,"status");
+                        let row = adw::ActionRow::builder().title(name)
+                            .subtitle(status_label(status)).build();
+                        if status == "installed" {
+                            let button = gtk::Button::with_label("Remover");
+                            let ui = self.clone();
+                            let entry = name.to_owned();
+                            button.connect_clicked(move |_| ui.confirm_custom_remove(entry.clone()));
+                            row.add_suffix(&button);
+                        }
+                        local_list.append(&row);
+                    }
+                    self.files.append(&local_list);
+                }
+            }
+        }
     }
     fn render_gnome(&self) {
         Self::clear(&self.gnome);
@@ -271,6 +305,117 @@ impl Ui {
             list.append(&row);
         }
         self.gnome.append(&list);
+    }
+    fn pick_custom_file(&self) {
+        if self.busy.get() { return; }
+        let chooser = gtk::FileChooserNative::new(
+            Some("Selecionar extensão Nautilus (.py)"), Some(&self.window),
+            gtk::FileChooserAction::Open, Some("Selecionar"), Some("Cancelar"));
+        let filter = gtk::FileFilter::new();
+        filter.set_name(Some("Python (*.py)"));
+        filter.add_pattern("*.py");
+        chooser.set_filter(&filter);
+        let ui = self.clone();
+        chooser.connect_response(move |chooser, response| {
+            if response == gtk::ResponseType::Accept {
+                if let Some(path) = chooser.file().and_then(|file| file.path()) {
+                    ui.prepare_custom(path.to_string_lossy().into_owned());
+                }
+            }
+        });
+        chooser.show();
+    }
+    fn prepare_custom(&self, source: String) {
+        if self.busy.replace(true) { return; }
+        let ui = self.clone();
+        background(move || backend(&["custom-nautilus-plan".into(),"--source".into(),source]),
+            move |result| match result {
+                Ok(plan) => ui.confirm_custom_install(plan),
+                Err(err) => {
+                    ui.busy.set(false);
+                    ui.notify(&format!("Não é possível importar essa extensão: {err}"));
+                },
+            });
+    }
+    fn confirm_custom_install(&self, plan: Value) {
+        let dialog = gtk::Dialog::with_buttons(
+            Some("Importar extensão Python do Nautilus?"), Some(&self.window),
+            gtk::DialogFlags::MODAL,
+            &[("Cancelar",gtk::ResponseType::Cancel),("Importar",gtk::ResponseType::Accept)]);
+        dialog.set_default_size(550,-1);
+        let content = dialog.content_area();
+        content.set_margin_top(16);
+        content.set_margin_bottom(16);
+        content.set_margin_start(16);
+        content.set_margin_end(16);
+        content.set_spacing(12);
+        let detail = format!(
+            "Arquivo: {}\nDestino: {}\nSHA-256: {}\n\nATENÇÃO: Nautilus executará o código Python com as permissões do usuário. Inspecione o código antes de autorizar. Dependências adicionais não são instaladas automaticamente.",
+            value(&plan,"source"), value(&plan,"destination"), value(&plan,"sha256"));
+        let summary = gtk::Label::new(Some(&detail));
+        summary.set_selectable(true);
+        summary.set_wrap(true);
+        summary.set_xalign(0.0);
+        content.append(&summary);
+        let approval = gtk::CheckButton::with_label(
+            "Li o aviso e autorizo a importação do código Python selecionado.");
+        content.append(&approval);
+        let ui = self.clone();
+        dialog.connect_response(move |dialog,response| {
+            if response == gtk::ResponseType::Accept {
+                if !approval.is_active() {
+                    ui.busy.set(false);
+                    ui.notify("Confirme que autoriza a execução da extensão pelo Nautilus.");
+                    dialog.close();
+                    return;
+                }
+                let args = vec!["custom-nautilus-install".into(),
+                    "--source".into(),value(&plan,"source").into(),
+                    "--sha256".into(),value(&plan,"sha256").into(),
+                    "--yes".into(),"--approve-code".into()];
+                let after = ui.clone();
+                background(move || backend(&args), move |result| {
+                    after.busy.set(false);
+                    match result {
+                        Ok(_) => { after.notify("Extensão importada. Reinicie o Nautilus."); after.refresh(); },
+                        Err(err) => after.notify(&format!("Falha na importação: {err}")),
+                    }
+                });
+            } else { ui.busy.set(false); }
+            dialog.close();
+        });
+        dialog.present();
+    }
+    fn confirm_custom_remove(&self, name: String) {
+        if self.busy.replace(true) { return; }
+        let dialog = gtk::Dialog::with_buttons(Some("Remover extensão importada?"),
+            Some(&self.window), gtk::DialogFlags::MODAL,
+            &[("Cancelar", gtk::ResponseType::Cancel), ("Remover",gtk::ResponseType::Accept)]);
+        let notice = gtk::Label::new(Some(&format!(
+            "Remover apenas {} importada pelo RedClaw? Arquivos alterados não serão apagados.", name)));
+        notice.set_margin_start(16);
+        notice.set_margin_end(16);
+        notice.set_margin_top(16);
+        notice.set_margin_bottom(16);
+        notice.set_wrap(true);
+        dialog.content_area().append(&notice);
+        let ui = self.clone();
+        dialog.connect_response(move |dialog,response| {
+            if response == gtk::ResponseType::Accept {
+                let args = vec!["custom-nautilus-uninstall".into(),
+                    "--name".into(), name.clone(), "--yes".into()];
+                let after = ui.clone();
+                background(move || backend(&args), move |result| {
+                    after.busy.set(false);
+                    match result {
+                        Ok(_) => { after.notify("Extensão removida. Reinicie o Nautilus."); after.refresh(); }
+                        Err(err) => after.notify(&format!("Falha na remoção: {err}")),
+                    }
+                });
+            } else { ui.busy.set(false); }
+            dialog.close();
+        });
+        dialog.present();
     }
     fn retire_legacy_manager(&self) {
         if self.busy.replace(true) { return; }

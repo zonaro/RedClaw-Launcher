@@ -43,3 +43,18 @@ integrity, not publisher trust; users must still trust the project.
 The UI never needs root itself; existing backend privileges/PolicyKit rules
 are unchanged. On the installed AppImage, the launch script sets
 `REDCLAW_BACKEND` and `REDCLAW_PAYLOAD`.
+
+## Importing other Nautilus extensions
+
+The **Arquivos > Importar extensão .py local** action accepts any single,
+valid UTF-8 Python 3 module (up to 4 MiB). Its syntax and checksum are checked
+without executing it. After a second explicit confirmation, the file is copied
+to the per-user Nautilus Python extension folder. Dependencies and support
+files must be provided separately by the publisher; generic installation
+cannot guarantee that every third-party module is compatible with the host
+version of Nautilus. Imported files appear in the UI and may be safely
+removed as long as they remain unchanged.
+
+**Security warning:** Nautilus executes imported Python plugins as the current
+user at its next start. Only import source you have inspected and trust.
+This feature does not install arbitrary shell scripts or system packages.

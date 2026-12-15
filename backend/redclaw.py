@@ -11,6 +11,7 @@ import engine
 import gnome
 import portable
 import projects
+import custom_nautilus
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -63,6 +64,16 @@ def main(argv: list[str] | None = None) -> int:
     projects_uninstall = sub.add_parser("projects-uninstall")
     projects_uninstall.add_argument("--repo", required=True)
     projects_uninstall.add_argument("--yes", action="store_true")
+    custom_plan = sub.add_parser("custom-nautilus-plan")
+    custom_plan.add_argument("--source", required=True)
+    custom_install = sub.add_parser("custom-nautilus-install")
+    custom_install.add_argument("--source", required=True)
+    custom_install.add_argument("--sha256", required=True)
+    custom_install.add_argument("--yes", action="store_true")
+    custom_install.add_argument("--approve-code", action="store_true")
+    custom_remove = sub.add_parser("custom-nautilus-uninstall")
+    custom_remove.add_argument("--name", required=True)
+    custom_remove.add_argument("--yes", action="store_true")
     args = parser.parse_args(argv)
     as_json = args.json
     try:
@@ -126,6 +137,13 @@ def main(argv: list[str] | None = None) -> int:
                                     confirmed=args.yes, approve_download=args.approve_download)
         elif args.command == "projects-uninstall":
             data = projects.uninstall(args.repo, confirmed=args.yes)
+        elif args.command == "custom-nautilus-plan":
+            data = custom_nautilus.plan(args.source)
+        elif args.command == "custom-nautilus-install":
+            data = custom_nautilus.install(args.source, sha256=args.sha256,
+                 confirmed=args.yes, approve_code=args.approve_code)
+        elif args.command == "custom-nautilus-uninstall":
+            data = custom_nautilus.uninstall(args.name, confirmed=args.yes)
         else:
             data = {"ok": True, "outputs": portable.run(args.slug, args.action, args.paths)}
         if as_json:
