@@ -33,9 +33,9 @@ cargo build --release
 - GitHub-discovered projects not yet registered in the trusted backend are
   displayed with install/update/remove controls when their latest release supplies an architecture-compatible AppImage and SHA-256 checksum.
 
-For another owned project, add the GitHub repository topic `redclaw-hub` and publish
+For another owned project, add the GitHub repository topic `redclaw-hub`, **or register its public `zonaro/<name>` URL in the app's GitHub tab**, and publish
 an x86_64 or aarch64 AppImage plus `<asset-name>.sha256` (or SHA256SUMS).
-The native GitHub tab discovers those repositories; it never executes remote
+The native GitHub tab discovers tagged and explicitly registered repositories; it never executes remote
 installation scripts or replaces untracked local files. Every download requires
 a read-only preview and explicit confirmation. A checksum checks transport
 integrity, not publisher trust; users must still trust the project.

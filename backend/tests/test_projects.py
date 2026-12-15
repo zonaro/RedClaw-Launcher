@@ -42,6 +42,17 @@ class ProjectTests(unittest.TestCase):
              mock.patch.object(projects, "_json", return_value={**release, "assets": release["assets"][:1]}):
             self.assertIsNone(projects._artifact("example"))
 
+    def test_manual_registration_is_local_only(self):
+        with tempfile.TemporaryDirectory() as directory, \
+             mock.patch.object(projects, "STATE", Path(directory) / "state.json"), \
+             mock.patch.object(projects, "_repository", return_value={"name": "manual"}):
+            with self.assertRaises(ValueError):
+                projects.register("manual", confirmed=False)
+            self.assertTrue(projects.register("manual", confirmed=True)["ok"])
+            self.assertEqual(projects._state()["pinned"], ["manual"])
+            self.assertTrue(projects.unregister("manual", confirmed=True)["ok"])
+            self.assertEqual(projects._state()["pinned"], [])
+
     def test_never_write_before_confirmed_checksum(self):
         payload = b"test appimage content, never executed"
         digest = hashlib.sha256(payload).hexdigest()

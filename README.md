@@ -6,7 +6,7 @@
 
 ## AppImage manager
 
-GitHub Releases: [Download RedClaw Launcher](https://github.com/zonaro/RedClaw-File-Tools/releases).
+GitHub Releases: [Download RedClaw Launcher](https://github.com/zonaro/RedClaw-Launcher/releases).
 
 The manager detects **all installed supported file managers**, lets you choose one, recommends extensions based on each manager's capabilities, previews missing host dependencies and installs, updates or removes **each extension independently for each manager**. It supports **Portuguese (BR), English, Spanish, French and German**.
 
@@ -29,7 +29,7 @@ cargo run
 bash scripts/build-appimage.sh
 ```
 
-The native manager is in `manager/src/main.rs`; the original Python backend and Nautilus extension scripts remain intact. The GitHub tab automatically discovers repositories tagged `redclaw-hub` under `zonaro`. Discovery does not execute untrusted install scripts; support for installing new standalone formats is still pending.\n\nBuilds are named `YY.DDD.HHMM` using the **America/Sao_Paulo** date and time at compilation. CI runs [the AppImage release workflow](.github/workflows/appimage-release.yml), publishes `RedClaw_File_Tools-<version>-x86_64.AppImage`, and creates **English-language GitHub Releases** with SHA-256 checksums.
+The native manager is in `manager/src/main.rs`; the original Python backend and Nautilus extension scripts remain intact. The GitHub tab discovers public `zonaro` repositories tagged `redclaw-hub` or registered manually. It installs only AppImage releases that publish a SHA-256 checksum, with explicit approval; it never runs remote installation scripts. Other package formats still need dedicated adapters.\n\nBuilds are named `YY.DDD.HHMM` using the **America/Sao_Paulo** date and time at compilation. CI runs [the AppImage release workflow](.github/workflows/appimage-release.yml), publishes `RedClaw_File_Tools-<version>-x86_64.AppImage`, and creates **English-language GitHub Releases** with SHA-256 checksums.
 
 **Optional AI watermark integration:** tracked in [#72](https://github.com/zonaro/RedClaw-File-Tools/issues/72); it is not installed with the default extensions.
 
@@ -258,7 +258,7 @@ All packages install scripts into a dedicated namespace:
 └── ...
 ```
 
-The shared **`nautilus-extensions-tof-common`** package handles symlink creation for every user at session start via `xdg-autostart`. The **RedClaw Launcher Flutter manager** now manages extension activation per file manager, while preserving the existing shared-package workflow.
+The shared **`nautilus-extensions-tof-common`** package handles symlink creation for every user at session start via `xdg-autostart`. The **RedClaw Launcher native Rust manager** now manages extension activation per file manager, while preserving the existing shared-package workflow.
 
 If an extension is disabled (moved to `~/.local/share/nautilus-python/extensions/disabled/` by the manager), the link will **not** be recreated at next login — your preference is respected.
 
@@ -572,7 +572,7 @@ Run scripts straight from the Nautilus context menu and drop into a terminal in 
 
 ---
 
-## ⚙️ Managing extensions with the Flutter app
+## ⚙️ Managing extensions with the native GTK4 app
 
 The legacy Nautilus context-menu Extensions Manager has been retired.
 **RedClaw Launcher** now provides independent installation, update,

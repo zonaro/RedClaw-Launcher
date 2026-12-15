@@ -9,12 +9,24 @@ use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
-use std::sync::mpsc;
+use std::sync::{mpsc, OnceLock};
 use std::thread;
 use std::time::Duration;
 
 fn value<'a>(item: &'a Value, key: &str) -> &'a str {
     item.get(key).and_then(Value::as_str).unwrap_or("")
+}
+
+fn tr(language: &str, key: &str) -> String {
+    static TRANSLATIONS: OnceLock<Value> = OnceLock::new();
+    let data = TRANSLATIONS.get_or_init(|| {
+        serde_json::from_str(include_str!("../i18n.json"))
+            .expect("translations are generated from the original Flutter strings")
+    });
+    data.get(key)
+        .and_then(|row| row.get(language).or_else(|| row.get("en")))
+        .and_then(Value::as_str)
+        .unwrap_or(key).to_owned()
 }
 
 fn backend_path() -> Result<PathBuf, String> {
@@ -84,6 +96,22 @@ struct Ui {
 }
 
 impl Ui {
+    fn t(&self, key: &str) -> String {
+        let language = self.language.active_id().map(|name| name.to_string())
+            .unwrap_or_else(|| "en".into());
+        tr(&language,key)
+    }
+    fn apply_language(&self) {
+        self.search.set_placeholder_text(Some(&self.t("search")));
+        let active = self.filter.active_id().map(|value| value.to_string())
+            .unwrap_or_else(|| "all".to_owned());
+        self.filter.remove_all();
+        for (key, label) in [("all","all"),("recommended","only_recommended"),("installed","only_installed")] {
+            self.filter.append(Some(key), &self.t(label));
+        }
+        self.filter.set_active_id(Some(&active));
+        self.render();
+    }
     fn notify(&self, message: &str) {
         self.status.set_text(message);
         self.overlay.add_toast(adw::Toast::new(message));
@@ -93,6 +121,12 @@ impl Ui {
         let ui = self.clone();
         background(|| backend(&["inventory".into()]), move |result| match result {
             Ok(data) => {
+                if let Some(saved) = data["extension_language"].as_str() {
+                    if ["pt","en","es","fr","de"].contains(&saved) &&
+                        ui.language.active_id().as_deref() != Some(saved) {
+                        ui.language.set_active_id(Some(saved));
+                    }
+                }
                 *ui.inventory.borrow_mut() = Some(data);
                 ui.render();
                 ui.status.set_text("Catálogo local atualizado.");
@@ -119,7 +153,7 @@ impl Ui {
     }
     fn render_files(&self) {
         Self::clear(&self.files);
-        Self::heading(&self.files, "Extensões de arquivos",
+        Self::heading(&self.files, &self.t("subtitle"),
             "Gerencie separadamente cada extensão do catálogo para Nautilus e outros gerenciadores.");
         let inventory = self.inventory.borrow();
         let Some(data) = inventory.as_ref() else { return; };
@@ -142,7 +176,7 @@ impl Ui {
                 let id = value(manager, "id").to_owned();
                 let detected = manager["detected"] == true;
                 let title = if detected { value(manager,"name").to_owned() }
-                    else { format!("{} · ausente", value(manager,"name")) };
+                    else { format!("{} · {}", value(manager,"name"), self.t("not_detected")) };
                 let button = gtk::Button::with_label(&title);
                 if id == *self.selected_manager.borrow() { button.add_css_class("suggested-action"); }
                 let ui = self.clone();
@@ -209,7 +243,7 @@ impl Ui {
             if filter == "installed" && !matches!(status, "installed" | "disabled") { continue; }
             if filter == "recommended" && recommendation != "recommended" { continue; }
             let detail = format!("{} · {} · {} · {}\n{}",
-                value(item,"category"), support, recommendation, status_label(status),
+                value(item,"category"), self.t(support), self.t(recommendation), self.t(status),
                 value(compatibility,"reason"));
             let row = adw::ActionRow::builder().title(title).subtitle(detail.as_str()).build();
             let slug = slug.to_owned();
@@ -217,24 +251,24 @@ impl Ui {
                 && !matches!(status, "external" | "external_disabled" | "modified");
             if can_manage {
                 if matches!(status, "not_installed" | "installed") {
-                    self.action_button(&row, if status == "installed" { "Atualizar" } else { "Instalar" },
+                    self.action_button(&row, if status == "installed" { &self.t("update") } else { &self.t("install") },
                         Target::File(fm.clone()), slug.clone(), Operation::Install);
                 }
                 if matches!(status, "installed" | "disabled") {
-                    self.action_button(&row, if status == "disabled" { "Ativar" } else { "Desativar" },
+                    self.action_button(&row, if status == "disabled" { &self.t("enable") } else { &self.t("disable") },
                         Target::File(fm.clone()), slug.clone(),
                         if status == "disabled" { Operation::Enable } else { Operation::Disable });
-                    self.action_button(&row, "Remover", Target::File(fm.clone()), slug.clone(), Operation::Remove);
+                    self.action_button(&row, &self.t("remove"), Target::File(fm.clone()), slug.clone(), Operation::Remove);
                 }
             }
             if detected && matches!(status,"external" | "external_disabled") && fm == "nautilus" {
-                self.action_button(&row, "Importar", Target::File(fm.clone()), slug, Operation::Adopt);
+                self.action_button(&row, &self.t("legacy_import"), Target::File(fm.clone()), slug, Operation::Adopt);
             }
             list.append(&row);
             count += 1;
         }
         if count == 0 {
-            self.files.append(&gtk::Label::new(Some("Nenhuma extensão corresponde aos filtros.")));
+            self.files.append(&gtk::Label::new(Some(&self.t("no_results"))));
         } else { self.files.append(&list); }
         if fm == "nautilus" {
             let custom = &data["custom_nautilus"]["items"];
@@ -284,22 +318,22 @@ impl Ui {
             let slug = value(addon, "id").to_string();
             let status = value(addon, "status");
             let subtitle = format!("{} · {} · {}", value(addon, "kind"),
-                value(addon, "repo"), status_label(status));
+                value(addon, "repo"), self.t(status));
             let row = adw::ActionRow::builder()
                 .title(value(addon, "name")).subtitle(subtitle.as_str()).build();
             let protected = matches!(status, "external" | "modified");
             if detected && !protected {
                 if status == "not_installed" {
-                    self.action_button(&row, "Instalar",
+                    self.action_button(&row, &self.t("install"),
                         Target::Gnome, slug.clone(), Operation::Install);
                 }
                 if matches!(status, "installed" | "disabled") && value(addon,"kind") == "shell-extension" {
-                    self.action_button(&row, if status == "disabled" { "Ativar" } else { "Desativar" },
+                    self.action_button(&row, if status == "disabled" { &self.t("enable") } else { &self.t("disable") },
                         Target::Gnome, slug.clone(),
                         if status == "disabled" { Operation::Enable } else { Operation::Disable });
                 }
                 if matches!(status, "installed" | "disabled") {
-                    self.action_button(&row, "Remover", Target::Gnome, slug, Operation::Remove);
+                    self.action_button(&row, &self.t("remove"), Target::Gnome, slug, Operation::Remove);
                 }
             }
             list.append(&row);
@@ -612,6 +646,16 @@ impl Ui {
         background(|| backend(&["projects-discover".into()]), move |result| {
             match result {
                 Ok(data) => {
+                    let add_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+                    let entry = gtk::Entry::new();
+                    entry.set_placeholder_text(Some("Repositório público: zonaro/nome"));
+                    entry.set_hexpand(true);
+                    let button = gtk::Button::with_label("Adicionar à lista");
+                    let register_ui = ui.clone();
+                    button.connect_clicked(move |_| register_ui.register_project(entry.text().to_string()));
+                    add_row.append(&entry);
+                    add_row.append(&button);
+                    ui.projects.append(&add_row);
                     if data["projects"].as_array().is_some_and(|items| items.is_empty()) {
                         ui.projects.append(&gtk::Label::new(Some(
                             "Nenhum projeto marcado com redclaw-hub. Adicione essa topic nos repositórios que deseja distribuir.")));
@@ -731,6 +775,38 @@ impl Ui {
         });
         dialog.present();
     }
+    fn register_project(&self, repo: String) {
+        if self.busy.replace(true) { return; }
+        let repo = repo.trim().to_owned();
+        let dialog = gtk::Dialog::with_buttons(Some("Registrar projeto?"),
+            Some(&self.window), gtk::DialogFlags::MODAL,
+            &[("Cancelar",gtk::ResponseType::Cancel),("Registrar",gtk::ResponseType::Accept)]);
+        let text = gtk::Label::new(Some(&format!(
+            "Adicionar {} à lista local? Isso não altera o repositório no GitHub.",repo)));
+        text.set_wrap(true);
+        text.set_margin_top(16);
+        text.set_margin_bottom(16);
+        text.set_margin_start(16);
+        text.set_margin_end(16);
+        dialog.content_area().append(&text);
+        let ui = self.clone();
+        dialog.connect_response(move |dialog,response| {
+            if response == gtk::ResponseType::Accept {
+                let args = vec!["projects-register".into(),"--repo".into(),repo.clone(),"--yes".into()];
+                let after = ui.clone();
+                background(move || backend(&args),move |result| {
+                    after.busy.set(false);
+                    match result {
+                        Ok(_) => { after.notify("Projeto adicionado à lista."); after.discover(); }
+                        Err(err) => after.notify(&format!("Falha ao adicionar projeto: {err}")),
+                    }
+                });
+            } else { ui.busy.set(false); }
+            dialog.close();
+        });
+        dialog.present();
+    }
+
 }
 
 
@@ -862,6 +938,7 @@ fn main() {
         language.connect_changed(move |combo| {
             let Some(code) = combo.active_id() else { return; };
             let ui = language_ui.clone();
+            ui.apply_language();
             let args = vec!["language".into(), "--set".into(), code.to_string()];
             background(move || backend(&args), move |result| match result {
                 Ok(_) => ui.refresh(),
@@ -870,6 +947,7 @@ fn main() {
         });
         let refresh_ui = ui.clone();
         refresh.connect_clicked(move |_| { refresh_ui.refresh(); refresh_ui.discover(); });
+        ui.apply_language();
         ui.refresh();
         ui.discover();
         window.present();
@@ -895,6 +973,9 @@ mod tests {
     }
     #[test]
     fn status_is_user_facing() {
+        assert_eq!(tr("pt", "not_installed"), "Não instalado");
+        assert_eq!(tr("en", "not_installed"), "Not installed");
+        assert_eq!(tr("es", "install"), "Instalar");
         assert_eq!(status_label("not_installed"), "Não instalado");
         assert_eq!(status_label("modified"), "Arquivos modificados");
     }

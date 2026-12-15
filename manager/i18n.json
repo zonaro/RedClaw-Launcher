@@ -1,0 +1,702 @@
+{
+  "title": {
+    "pt": "RedClaw Launcher",
+    "en": "RedClaw Launcher",
+    "es": "RedClaw Launcher",
+    "fr": "RedClaw Launcher",
+    "de": "RedClaw Launcher"
+  },
+  "subtitle": {
+    "pt": "Extensões para seus gerenciadores de arquivos",
+    "en": "Extensions for your file managers",
+    "es": "Extensiones para tus gestores de archivos",
+    "fr": "Extensions pour vos gestionnaires de fichiers",
+    "de": "Erweiterungen für Ihre Dateimanager"
+  },
+  "select_manager": {
+    "pt": "Gerenciador de arquivos",
+    "en": "File manager",
+    "es": "Gestor de archivos",
+    "fr": "Gestionnaire de fichiers",
+    "de": "Dateimanager"
+  },
+  "detected": {
+    "pt": "Detectado",
+    "en": "Detected",
+    "es": "Detectado",
+    "fr": "Détecté",
+    "de": "Erkannt"
+  },
+  "not_detected": {
+    "pt": "Não encontrado",
+    "en": "Not found",
+    "es": "No encontrado",
+    "fr": "Introuvable",
+    "de": "Nicht gefunden"
+  },
+  "no_managers": {
+    "pt": "Nenhum gerenciador compatível detectado.",
+    "en": "No supported file manager detected.",
+    "es": "No se detectó ningún gestor compatible.",
+    "fr": "Aucun gestionnaire compatible détecté.",
+    "de": "Kein unterstützter Dateimanager erkannt."
+  },
+  "recommended": {
+    "pt": "Recomendado",
+    "en": "Recommended",
+    "es": "Recomendado",
+    "fr": "Recommandé",
+    "de": "Empfohlen"
+  },
+  "optional": {
+    "pt": "Opcional",
+    "en": "Optional",
+    "es": "Opcional",
+    "fr": "Optionnel",
+    "de": "Optional"
+  },
+  "redundant": {
+    "pt": "Redundante",
+    "en": "Redundant",
+    "es": "Redundante",
+    "fr": "Redondant",
+    "de": "Überflüssig"
+  },
+  "incompatible": {
+    "pt": "Incompatível",
+    "en": "Incompatible",
+    "es": "Incompatible",
+    "fr": "Incompatible",
+    "de": "Inkompatibel"
+  },
+  "conditional": {
+    "pt": "Depende da distribuição",
+    "en": "Distribution-dependent",
+    "es": "Depende de la distribución",
+    "fr": "Selon la distribution",
+    "de": "Distributionsabhängig"
+  },
+  "installed": {
+    "pt": "Instalado",
+    "en": "Installed",
+    "es": "Instalado",
+    "fr": "Installé",
+    "de": "Installiert"
+  },
+  "not_installed": {
+    "pt": "Não instalado",
+    "en": "Not installed",
+    "es": "No instalado",
+    "fr": "Non installé",
+    "de": "Nicht installiert"
+  },
+  "external": {
+    "pt": "Instalação externa",
+    "en": "External installation",
+    "es": "Instalación externa",
+    "fr": "Installation externe",
+    "de": "Fremdinstallation"
+  },
+  "modified": {
+    "pt": "Requer reparo",
+    "en": "Needs repair",
+    "es": "Requiere reparación",
+    "fr": "Réparation requise",
+    "de": "Reparatur nötig"
+  },
+  "full": {
+    "pt": "Suporte completo",
+    "en": "Full support",
+    "es": "Soporte completo",
+    "fr": "Prise en charge complète",
+    "de": "Voll unterstützt"
+  },
+  "partial": {
+    "pt": "Suporte parcial",
+    "en": "Partial support",
+    "es": "Soporte parcial",
+    "fr": "Prise en charge partielle",
+    "de": "Teilweise unterstützt"
+  },
+  "all": {
+    "pt": "Todas",
+    "en": "All",
+    "es": "Todas",
+    "fr": "Toutes",
+    "de": "Alle"
+  },
+  "only_recommended": {
+    "pt": "Recomendadas",
+    "en": "Recommended",
+    "es": "Recomendadas",
+    "fr": "Recommandées",
+    "de": "Empfohlene"
+  },
+  "only_installed": {
+    "pt": "Instaladas",
+    "en": "Installed",
+    "es": "Instaladas",
+    "fr": "Installées",
+    "de": "Installierte"
+  },
+  "search": {
+    "pt": "Buscar extensões…",
+    "en": "Search extensions…",
+    "es": "Buscar extensiones…",
+    "fr": "Rechercher des extensions…",
+    "de": "Erweiterungen suchen…"
+  },
+  "no_results": {
+    "pt": "Nenhuma extensão encontrada.",
+    "en": "No extensions found.",
+    "es": "No se encontraron extensiones.",
+    "fr": "Aucune extension trouvée.",
+    "de": "Keine Erweiterungen gefunden."
+  },
+  "install": {
+    "pt": "Instalar",
+    "en": "Install",
+    "es": "Instalar",
+    "fr": "Installer",
+    "de": "Installieren"
+  },
+  "update": {
+    "pt": "Atualizar",
+    "en": "Update",
+    "es": "Actualizar",
+    "fr": "Mettre à jour",
+    "de": "Aktualisieren"
+  },
+  "remove": {
+    "pt": "Desinstalar",
+    "en": "Uninstall",
+    "es": "Desinstalar",
+    "fr": "Désinstaller",
+    "de": "Deinstallieren"
+  },
+  "cancel": {
+    "pt": "Cancelar",
+    "en": "Cancel",
+    "es": "Cancelar",
+    "fr": "Annuler",
+    "de": "Abbrechen"
+  },
+  "confirm": {
+    "pt": "Confirmar",
+    "en": "Confirm",
+    "es": "Confirmar",
+    "fr": "Confirmer",
+    "de": "Bestätigen"
+  },
+  "close": {
+    "pt": "Fechar",
+    "en": "Close",
+    "es": "Cerrar",
+    "fr": "Fermer",
+    "de": "Schließen"
+  },
+  "refresh": {
+    "pt": "Atualizar lista",
+    "en": "Refresh",
+    "es": "Actualizar lista",
+    "fr": "Actualiser",
+    "de": "Aktualisieren"
+  },
+  "dependency_plan": {
+    "pt": "Plano de dependências",
+    "en": "Dependency plan",
+    "es": "Plan de dependencias",
+    "fr": "Plan de dépendances",
+    "de": "Abhängigkeitsplan"
+  },
+  "dependencies": {
+    "pt": "Dependências",
+    "en": "Dependencies",
+    "es": "Dependencias",
+    "fr": "Dépendances",
+    "de": "Abhängigkeiten"
+  },
+  "missing": {
+    "pt": "Ausentes",
+    "en": "Missing",
+    "es": "Faltantes",
+    "fr": "Manquantes",
+    "de": "Fehlende"
+  },
+  "packages": {
+    "pt": "Pacotes do sistema",
+    "en": "System packages",
+    "es": "Paquetes del sistema",
+    "fr": "Paquets système",
+    "de": "Systempakete"
+  },
+  "package_manager": {
+    "pt": "Gerenciador de pacotes",
+    "en": "Package manager",
+    "es": "Gestor de paquetes",
+    "fr": "Gestionnaire de paquets",
+    "de": "Paketmanager"
+  },
+  "none": {
+    "pt": "Nenhuma",
+    "en": "None",
+    "es": "Ninguna",
+    "fr": "Aucune",
+    "de": "Keine"
+  },
+  "install_deps": {
+    "pt": "Instalar dependências necessárias",
+    "en": "Install required dependencies",
+    "es": "Instalar dependencias necesarias",
+    "fr": "Installer les dépendances nécessaires",
+    "de": "Benötigte Abhängigkeiten installieren"
+  },
+  "polkit": {
+    "pt": "Pode solicitar autenticação administrativa (Polkit).",
+    "en": "May request administrator authentication (Polkit).",
+    "es": "Puede solicitar autenticación administrativa (Polkit).",
+    "fr": "Peut demander une authentification administrateur (Polkit).",
+    "de": "Kann Administratorauthentifizierung anfordern (Polkit)."
+  },
+  "confirm_install": {
+    "pt": "Instalar a extensão neste gerenciador?",
+    "en": "Install this extension in this file manager?",
+    "es": "¿Instalar esta extensión en este gestor?",
+    "fr": "Installer cette extension dans ce gestionnaire ?",
+    "de": "Erweiterung in diesem Dateimanager installieren?"
+  },
+  "confirm_remove": {
+    "pt": "Desinstalar a extensão deste gerenciador?",
+    "en": "Uninstall this extension from this file manager?",
+    "es": "¿Desinstalar esta extensión de este gestor?",
+    "fr": "Désinstaller cette extension de ce gestionnaire ?",
+    "de": "Erweiterung aus diesem Dateimanager deinstallieren?"
+  },
+  "remove_warning": {
+    "pt": "Outros gerenciadores e pacotes compartilhados serão preservados.",
+    "en": "Other file managers and shared packages will be preserved.",
+    "es": "Se conservarán los demás gestores y paquetes compartidos.",
+    "fr": "Les autres gestionnaires et paquets partagés seront conservés.",
+    "de": "Andere Dateimanager und gemeinsame Pakete bleiben erhalten."
+  },
+  "installed_success": {
+    "pt": "Extensão instalada.",
+    "en": "Extension installed.",
+    "es": "Extensión instalada.",
+    "fr": "Extension installée.",
+    "de": "Erweiterung installiert."
+  },
+  "removed_success": {
+    "pt": "Extensão desinstalada.",
+    "en": "Extension uninstalled.",
+    "es": "Extensión desinstalada.",
+    "fr": "Extension désinstallée.",
+    "de": "Erweiterung deinstalliert."
+  },
+  "error": {
+    "pt": "Erro",
+    "en": "Error",
+    "es": "Error",
+    "fr": "Erreur",
+    "de": "Fehler"
+  },
+  "version": {
+    "pt": "Versão",
+    "en": "Version",
+    "es": "Versión",
+    "fr": "Version",
+    "de": "Version"
+  },
+  "unsupported_desc": {
+    "pt": "Esta extensão ainda não foi portada para este gerenciador.",
+    "en": "This extension has not been ported to this file manager.",
+    "es": "Esta extensión aún no se ha adaptado a este gestor.",
+    "fr": "Cette extension n'a pas encore été adaptée à ce gestionnaire.",
+    "de": "Diese Erweiterung wurde noch nicht für diesen Dateimanager portiert."
+  },
+  "partial_desc": {
+    "pt": "Somente algumas ações portáveis estão disponíveis.",
+    "en": "Only selected portable actions are currently available.",
+    "es": "Solo están disponibles algunas acciones portables.",
+    "fr": "Seules certaines actions portables sont disponibles.",
+    "de": "Derzeit sind nur einige portable Aktionen verfügbar."
+  },
+  "full_desc": {
+    "pt": "Integração Nautilus existente, com todas as funcionalidades originais.",
+    "en": "Existing Nautilus integration with original functionality.",
+    "es": "Integración Nautilus existente con las funciones originales.",
+    "fr": "Intégration Nautilus existante avec les fonctions d'origine.",
+    "de": "Bestehende Nautilus-Integration mit Originalfunktionen."
+  },
+  "redundant_desc": {
+    "pt": "O gerenciador pode oferecer função semelhante nativamente.",
+    "en": "This file manager may already offer similar functionality.",
+    "es": "Este gestor puede ofrecer una función similar de forma nativa.",
+    "fr": "Ce gestionnaire peut déjà offrir une fonction similaire.",
+    "de": "Dieser Dateimanager bietet eventuell bereits ähnliche Funktionen."
+  },
+  "external_desc": {
+    "pt": "Há arquivos instalados fora do RedClaw. Migração assistida ainda necessária.",
+    "en": "Files installed outside RedClaw were found. Assisted migration is not yet available.",
+    "es": "Se encontraron archivos externos a RedClaw. La migración asistida aún no está disponible.",
+    "fr": "Des fichiers externes à RedClaw ont été trouvés. La migration assistée n'est pas disponible.",
+    "de": "Dateien außerhalb von RedClaw wurden erkannt. Eine Übernahme ist noch nicht verfügbar."
+  },
+  "modified_desc": {
+    "pt": "Arquivos gerenciados foram alterados. Verifique antes de reinstalar.",
+    "en": "Managed files have changed. Inspect them before reinstalling.",
+    "es": "Se modificaron archivos gestionados. Revísalos antes de reinstalar.",
+    "fr": "Des fichiers gérés ont changé. Vérifiez-les avant réinstallation.",
+    "de": "Verwaltete Dateien wurden geändert. Bitte vor der Neuinstallation prüfen."
+  },
+  "only_this_manager": {
+    "pt": "A operação afetará somente o gerenciador selecionado.",
+    "en": "This operation only affects the selected file manager.",
+    "es": "La operación solo afecta al gestor seleccionado.",
+    "fr": "L'opération n'affecte que le gestionnaire sélectionné.",
+    "de": "Der Vorgang betrifft nur den ausgewählten Dateimanager."
+  },
+  "unsupported": {
+    "pt": "Sem suporte",
+    "en": "Unsupported",
+    "es": "No compatible",
+    "fr": "Non pris en charge",
+    "de": "Nicht unterstützt"
+  },
+  "busy": {
+    "pt": "Processando…",
+    "en": "Working…",
+    "es": "Procesando…",
+    "fr": "Traitement…",
+    "de": "Wird verarbeitet…"
+  },
+  "manual_restart": {
+    "pt": "Talvez seja necessário reiniciar o gerenciador de arquivos.",
+    "en": "You may need to restart the file manager.",
+    "es": "Puede ser necesario reiniciar el gestor de archivos.",
+    "fr": "Vous devrez peut-être redémarrer le gestionnaire.",
+    "de": "Ein Neustart des Dateimanagers kann nötig sein."
+  },
+  "no_deps": {
+    "pt": "Nenhuma dependência adicional necessária.",
+    "en": "No additional dependencies required.",
+    "es": "No se requieren dependencias adicionales.",
+    "fr": "Aucune dépendance supplémentaire requise.",
+    "de": "Keine zusätzlichen Abhängigkeiten erforderlich."
+  },
+  "runtime_note": {
+    "pt": "O AppImage pode ser fechado após a instalação.",
+    "en": "You can close the AppImage after installation.",
+    "es": "Puedes cerrar el AppImage después de instalar.",
+    "fr": "Vous pouvez fermer l’AppImage après l’installation.",
+    "de": "Das AppImage kann nach der Installation geschlossen werden."
+  },
+  "languages": {
+    "pt": "Idioma",
+    "en": "Language",
+    "es": "Idioma",
+    "fr": "Langue",
+    "de": "Sprache"
+  },
+  "conflicts": {
+    "pt": "Conflitos de extensões",
+    "en": "Extension conflicts",
+    "es": "Conflictos de extensiones",
+    "fr": "Conflits d’extensions",
+    "de": "Erweiterungskonflikte"
+  },
+  "remove_conflicts": {
+    "pt": "Desinstale antes a extensão conflitante neste gerenciador.",
+    "en": "Uninstall the conflicting extension from this file manager first.",
+    "es": "Desinstala primero la extensión conflictiva de este gestor.",
+    "fr": "Désinstallez d’abord l’extension conflictuelle de ce gestionnaire.",
+    "de": "Deinstallieren Sie zuerst die konfliktverursachende Erweiterung in diesem Dateimanager."
+  },
+  "external_tools": {
+    "pt": "Dependências externas opcionais",
+    "en": "Optional third-party dependencies",
+    "es": "Dependencias externas opcionales",
+    "fr": "Dépendances externes facultatives",
+    "de": "Optionale externe Abhängigkeiten"
+  },
+  "ai_download_warning": {
+    "pt": "Esta extensão usa uma ferramenta de terceiros. A instalação pode baixar Python 3.12, pacotes e modelos de IA, exigindo espaço em disco e conexão com a internet. Os arquivos originais não serão sobrescritos.",
+    "en": "This add-on uses a third-party tool. Setup may download Python 3.12, packages and AI models, requiring disk space and internet access. Original files will not be overwritten.",
+    "es": "Este complemento usa una herramienta de terceros. La instalación puede descargar Python 3.12, paquetes y modelos de IA y requiere espacio y conexión a internet. No se sobrescribirán los archivos originales.",
+    "fr": "Ce module utilise un outil tiers. L'installation peut télécharger Python 3.12, des paquets et des modèles d'IA, nécessitant de l'espace disque et Internet. Les fichiers d'origine ne seront pas remplacés.",
+    "de": "Dieses Add-on nutzt ein Drittanbieterwerkzeug. Die Einrichtung kann Python 3.12, Pakete und KI-Modelle herunterladen und benötigt Speicherplatz und Internet. Originaldateien werden nicht überschrieben."
+  },
+  "approve_external_download": {
+    "pt": "Autorizo a instalação da ferramenta externa e seus downloads",
+    "en": "I approve installing the third-party tool and its downloads",
+    "es": "Autorizo la instalación de la herramienta externa y sus descargas",
+    "fr": "J'autorise l'installation de l'outil tiers et ses téléchargements",
+    "de": "Ich stimme der Installation des Drittanbieterwerkzeugs und den Downloads zu"
+  },
+  "enabled_success": {
+    "pt": "Extensão habilitada neste gerenciador.",
+    "en": "Extension enabled in this file manager.",
+    "es": "Extensión habilitada en este gestor.",
+    "fr": "Extension activée dans ce gestionnaire.",
+    "de": "Erweiterung in diesem Dateimanager aktiviert."
+  },
+  "disabled_success": {
+    "pt": "Extensão desabilitada neste gerenciador.",
+    "en": "Extension disabled in this file manager.",
+    "es": "Extensión deshabilitada en este gestor.",
+    "fr": "Extension désactivée dans ce gestionnaire.",
+    "de": "Erweiterung in diesem Dateimanager deaktiviert."
+  },
+  "enabled": {
+    "pt": "Habilitada",
+    "en": "Enabled",
+    "es": "Habilitada",
+    "fr": "Activée",
+    "de": "Aktiviert"
+  },
+  "disabled": {
+    "pt": "Desabilitada",
+    "en": "Disabled",
+    "es": "Deshabilitada",
+    "fr": "Désactivée",
+    "de": "Deaktiviert"
+  },
+  "enable": {
+    "pt": "Habilitar",
+    "en": "Enable",
+    "es": "Habilitar",
+    "fr": "Activer",
+    "de": "Aktivieren"
+  },
+  "disable": {
+    "pt": "Desabilitar",
+    "en": "Disable",
+    "es": "Deshabilitar",
+    "fr": "Désactiver",
+    "de": "Deaktivieren"
+  },
+  "legacy_import": {
+    "pt": "Gerenciar instalação existente",
+    "en": "Manage existing installation",
+    "es": "Gestionar instalación existente",
+    "fr": "Gérer l'installation existante",
+    "de": "Bestehende Installation verwalten"
+  },
+  "legacy_import_warning": {
+    "pt": "Essa extensão já foi instalada fora do RedClaw. Importar fará o Flutter gerenciar apenas o arquivo principal da extensão no Nautilus. Bibliotecas, configurações e arquivos auxiliares serão preservados. Continuar?",
+    "en": "This extension was installed outside RedClaw. Importing lets Flutter manage only the main Nautilus extension file. Existing helpers, packages and settings are preserved. Continue?",
+    "es": "Esta extensión fue instalada fuera de RedClaw. La importación permite gestionar solo el archivo principal de Nautilus. Se conservan dependencias y configuraciones. ¿Continuar?",
+    "fr": "Cette extension est installée hors de RedClaw. L'importation gère uniquement le module Nautilus principal et conserve les dépendances et réglages. Continuer ?",
+    "de": "Diese Erweiterung wurde außerhalb von RedClaw installiert. Beim Import wird nur die Hauptdatei für Nautilus verwaltet; Hilfsdateien und Einstellungen bleiben erhalten. Fortfahren?"
+  },
+  "legacy_imported": {
+    "pt": "Instalação importada. Agora você pode habilitar, desabilitar e remover.",
+    "en": "Existing installation imported. You can now enable, disable and uninstall it.",
+    "es": "Instalación importada. Ahora puedes habilitarla, deshabilitarla o eliminarla.",
+    "fr": "Installation importée. Vous pouvez désormais l'activer, la désactiver ou la supprimer.",
+    "de": "Installation importiert. Sie können sie jetzt aktivieren, deaktivieren oder entfernen."
+  },
+  "legacy_disabled_desc": {
+    "pt": "Extensão desabilitada pelo gerenciador antigo. Importe para gerenciá-la com segurança.",
+    "en": "Disabled by the old Nautilus extension manager. Import it to manage safely.",
+    "es": "Deshabilitada por el antiguo gestor. Impórtala para gestionarla con seguridad.",
+    "fr": "Désactivée par l'ancien gestionnaire Nautilus. Importez-la pour la gérer.",
+    "de": "Vom alten Nautilus-Manager deaktiviert. Importieren Sie sie für eine sichere Verwaltung."
+  },
+  "external_disabled": {
+    "pt": "Instalação externa desabilitada",
+    "en": "External disabled installation",
+    "es": "Instalación externa deshabilitada",
+    "fr": "Installation externe désactivée",
+    "de": "Extern deaktivierte Installation"
+  },
+  "legacy_present": {
+    "pt": "O gerenciador antigo do Nautilus ainda está instalado.",
+    "en": "The old Nautilus extension manager is still installed.",
+    "es": "El antiguo gestor de extensiones Nautilus sigue instalado.",
+    "fr": "L'ancien gestionnaire Nautilus est encore installé.",
+    "de": "Der alte Nautilus-Erweiterungsmanager ist noch installiert."
+  },
+  "legacy_remove": {
+    "pt": "Remover gerenciador antigo",
+    "en": "Remove old manager",
+    "es": "Eliminar gestor anterior",
+    "fr": "Supprimer l'ancien gestionnaire",
+    "de": "Alten Manager entfernen"
+  },
+  "legacy_remove_warning": {
+    "pt": "Remover apenas a extensão antiga Gerenciar extensões do menu do Nautilus? Se for um arquivo local, uma cópia será preservada em ~/.local/state/redclaw-file-tools/legacy-backups/. Outras extensões e configurações permanecerão intactas.",
+    "en": "Remove only the obsolete Extensions Manager module from the Nautilus context menu? A backup of a local file will be saved under ~/.local/state/redclaw-file-tools/legacy-backups/. Other extensions and settings are untouched.",
+    "es": "¿Eliminar solo el módulo antiguo del menú de Nautilus? Se guardará una copia de seguridad del archivo local. Las demás extensiones no se modificarán.",
+    "fr": "Supprimer uniquement l'ancien module du menu Nautilus ? Une sauvegarde du fichier local sera conservée. Les autres extensions restent intactes.",
+    "de": "Nur das alte Modul aus dem Nautilus-Kontextmenü entfernen? Eine lokale Sicherung wird angelegt. Andere Erweiterungen bleiben unverändert."
+  },
+  "legacy_removed": {
+    "pt": "Gerenciador antigo removido do menu do Nautilus. Reinicie o Nautilus para aplicar.",
+    "en": "Old manager removed from the Nautilus menu. Restart Nautilus to apply.",
+    "es": "Gestor anterior eliminado del menú de Nautilus. Reinicia Nautilus.",
+    "fr": "Ancien gestionnaire supprimé du menu Nautilus. Redémarrez Nautilus.",
+    "de": "Alter Manager aus dem Nautilus-Menü entfernt. Starten Sie Nautilus neu."
+  },
+  "legacy_adopted_desc": {
+    "pt": "Instalação antiga importada: habilitar, desabilitar e remover estão disponíveis. Para atualizar os arquivos auxiliares, use uma migração dedicada.",
+    "en": "Imported legacy installation: enable, disable and uninstall are available. Updating helper files requires a dedicated migration.",
+    "es": "Instalación anterior importada: puedes habilitar, deshabilitar y eliminar. Actualizar archivos auxiliares requiere una migración específica.",
+    "fr": "Ancienne installation importée : activation, désactivation et suppression disponibles. Une migration dédiée est requise pour les fichiers auxiliaires.",
+    "de": "Alte Installation importiert: Aktivieren, Deaktivieren und Entfernen sind möglich. Für Hilfsdateien ist eine separate Migration nötig."
+  },
+  "tab_file_tools": {
+    "pt": "RedClaw Launcher",
+    "en": "RedClaw Launcher",
+    "es": "RedClaw Launcher",
+    "fr": "RedClaw Launcher",
+    "de": "RedClaw Launcher"
+  },
+  "tab_gnome": {
+    "pt": "GNOME Extensions",
+    "en": "GNOME Extensions",
+    "es": "GNOME Extensions",
+    "fr": "GNOME Extensions",
+    "de": "GNOME Extensions"
+  },
+  "gnome_subtitle": {
+    "pt": "Extensões GNOME instaladas no seu usuário, separadas das extensões de gerenciador de arquivos.",
+    "en": "GNOME add-ons installed for your user, separate from the file-manager extensions.",
+    "es": "Complementos de GNOME instalados en tu usuario, separados de las extensiones del gestor de archivos.",
+    "fr": "Modules GNOME installés pour votre utilisateur, séparés des extensions du gestionnaire de fichiers.",
+    "de": "GNOME-Erweiterungen für Ihren Benutzer, getrennt von den Dateimanager-Erweiterungen."
+  },
+  "gnome_detected": {
+    "pt": "Ambiente GNOME válido detectado.",
+    "en": "Valid GNOME environment detected.",
+    "es": "Entorno GNOME válido detectado.",
+    "fr": "Environnement GNOME valide détecté.",
+    "de": "Gültige GNOME-Umgebung erkannt."
+  },
+  "gnome_not_detected": {
+    "pt": "Ambiente GNOME válido não detectado.",
+    "en": "No valid GNOME environment detected.",
+    "es": "No se detectó un entorno GNOME válido.",
+    "fr": "Aucun environnement GNOME valide détecté.",
+    "de": "Keine gültige GNOME-Umgebung erkannt."
+  },
+  "gnome_unavailable_hint": {
+    "pt": "Instalar e desinstalar exigem o gnome-shell, o comando gnome-extensions e uma sessão GNOME (XDG_CURRENT_DESKTOP). Por isso os botões ficam desabilitados aqui.",
+    "en": "Installing and uninstalling require gnome-shell, the gnome-extensions command and a GNOME session (XDG_CURRENT_DESKTOP). That is why the buttons stay disabled here.",
+    "es": "Instalar y desinstalar requieren gnome-shell, el comando gnome-extensions y una sesión GNOME (XDG_CURRENT_DESKTOP). Por eso los botones quedan deshabilitados aquí.",
+    "fr": "Installer et désinstaller exigent gnome-shell, la commande gnome-extensions et une session GNOME (XDG_CURRENT_DESKTOP). C’est pourquoi les boutons restent désactivés ici.",
+    "de": "Installieren und Entfernen erfordern gnome-shell, den Befehl gnome-extensions und eine GNOME-Sitzung (XDG_CURRENT_DESKTOP). Deshalb bleiben die Schaltflächen hier deaktiviert."
+  },
+  "gnome_reason": {
+    "pt": "Motivo",
+    "en": "Reason",
+    "es": "Motivo",
+    "fr": "Raison",
+    "de": "Grund"
+  },
+  "gnome_restart_hint": {
+    "pt": "Depois de habilitar, faça log out e log in para o GNOME Shell carregar a extensão.",
+    "en": "After enabling, log out and back in so GNOME Shell loads the extension.",
+    "es": "Tras habilitarla, cierra y vuelve a iniciar sesión para que GNOME Shell cargue la extensión.",
+    "fr": "Après l’activation, déconnectez-vous puis reconnectez-vous pour que GNOME Shell charge l’extension.",
+    "de": "Nach dem Aktivieren ab- und wieder anmelden, damit GNOME Shell die Erweiterung lädt."
+  },
+  "gnome_kind_shell_extension": {
+    "pt": "Extensão do GNOME Shell",
+    "en": "GNOME Shell extension",
+    "es": "Extensión de GNOME Shell",
+    "fr": "Extension GNOME Shell",
+    "de": "GNOME-Shell-Erweiterung"
+  },
+  "gnome_kind_search_provider": {
+    "pt": "Provedor de busca do GNOME Shell",
+    "en": "GNOME Shell search provider",
+    "es": "Proveedor de búsqueda de GNOME Shell",
+    "fr": "Fournisseur de recherche GNOME Shell",
+    "de": "GNOME-Shell-Suchanbieter"
+  },
+  "gnome_source": {
+    "pt": "Origem",
+    "en": "Source",
+    "es": "Origen",
+    "fr": "Source",
+    "de": "Quelle"
+  },
+  "gnome_ref": {
+    "pt": "Ramo",
+    "en": "Branch",
+    "es": "Rama",
+    "fr": "Branche",
+    "de": "Zweig"
+  },
+  "gnome_checksum": {
+    "pt": "SHA-256 do pacote",
+    "en": "Package SHA-256",
+    "es": "SHA-256 del paquete",
+    "fr": "SHA-256 du paquet",
+    "de": "SHA-256 des Pakets"
+  },
+  "gnome_download_warning": {
+    "pt": "A instalação baixa o pacote oficial do GitHub e executa o instalador do próprio projeto no seu usuário, sem privilégios de administrador.",
+    "en": "Installation downloads the official package from GitHub and runs the project’s own installer as your user, without administrator privileges.",
+    "es": "La instalación descarga el paquete oficial de GitHub y ejecuta el instalador del propio proyecto como tu usuario, sin privilegios de administrador.",
+    "fr": "L’installation télécharge le paquet officiel depuis GitHub et exécute l’installateur du projet avec votre utilisateur, sans privilèges d’administrateur.",
+    "de": "Die Installation lädt das offizielle Paket von GitHub und führt den Installer des Projekts als Ihr Benutzer aus, ohne Administratorrechte."
+  },
+  "gnome_approve_download": {
+    "pt": "Autorizo o download do pacote oficial e a execução do instalador deste projeto",
+    "en": "I authorise downloading the official package and running this project’s installer",
+    "es": "Autorizo la descarga del paquete oficial y la ejecución del instalador de este proyecto",
+    "fr": "J’autorise le téléchargement du paquet officiel et l’exécution de l’installateur de ce projet",
+    "de": "Ich erlaube den Download des offiziellen Pakets und die Ausführung des Installers dieses Projekts"
+  },
+  "gnome_confirm_install": {
+    "pt": "Instalar este add-on GNOME no seu usuário?",
+    "en": "Install this GNOME add-on for your user?",
+    "es": "¿Instalar este complemento de GNOME en tu usuario?",
+    "fr": "Installer ce module GNOME pour votre utilisateur ?",
+    "de": "Diese GNOME-Erweiterung für Ihren Benutzer installieren?"
+  },
+  "gnome_confirm_remove": {
+    "pt": "Desinstalar este add-on GNOME?",
+    "en": "Uninstall this GNOME add-on?",
+    "es": "¿Desinstalar este complemento de GNOME?",
+    "fr": "Désinstaller ce module GNOME ?",
+    "de": "Diese GNOME-Erweiterung entfernen?"
+  },
+  "gnome_uninstall_warning": {
+    "pt": "Somente os arquivos instalados pelo RedClaw serão removidos. Seus arquivos em ~/notes, preferências e configurações serão preservados.",
+    "en": "Only the files installed by RedClaw are removed. Your files in ~/notes, preferences and settings are preserved.",
+    "es": "Solo se eliminarán los archivos instalados por RedClaw. Tus archivos en ~/notes, preferencias y ajustes se conservarán.",
+    "fr": "Seuls les fichiers installés par RedClaw sont supprimés. Vos fichiers dans ~/notes, vos préférences et réglages sont préservés.",
+    "de": "Nur die von RedClaw installierten Dateien werden entfernt. Ihre Dateien in ~/notes, Einstellungen und Vorgaben bleiben erhalten."
+  },
+  "gnome_install_success": {
+    "pt": "Add-on GNOME instalado.",
+    "en": "GNOME add-on installed.",
+    "es": "Complemento de GNOME instalado.",
+    "fr": "Module GNOME installé.",
+    "de": "GNOME-Erweiterung installiert."
+  },
+  "gnome_uninstall_success": {
+    "pt": "Add-on GNOME desinstalado.",
+    "en": "GNOME add-on uninstalled.",
+    "es": "Complemento de GNOME desinstalado.",
+    "fr": "Module GNOME désinstallé.",
+    "de": "GNOME-Erweiterung entfernt."
+  },
+  "gnome_enabled_success": {
+    "pt": "Add-on GNOME habilitado. Faça log out e log in para aplicar.",
+    "en": "GNOME add-on enabled. Log out and back in to apply.",
+    "es": "Complemento de GNOME habilitado. Cierra y vuelve a iniciar sesión para aplicar.",
+    "fr": "Module GNOME activé. Déconnectez-vous puis reconnectez-vous pour appliquer.",
+    "de": "GNOME-Erweiterung aktiviert. Zum Anwenden ab- und wieder anmelden."
+  },
+  "gnome_disabled_success": {
+    "pt": "Add-on GNOME desabilitado.",
+    "en": "GNOME add-on disabled.",
+    "es": "Complemento de GNOME deshabilitado.",
+    "fr": "Module GNOME désactivé.",
+    "de": "GNOME-Erweiterung deaktiviert."
+  }
+}

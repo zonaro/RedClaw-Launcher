@@ -52,14 +52,15 @@ def _repo_name(name: str) -> str:
     return name
 
 
-def _repository(name: str) -> dict:
+def _repository(name: str, *, require_listed: bool = True) -> dict:
     name = _repo_name(name)
     repo = _json(f"https://api.github.com/repos/{OWNER}/{name}")
     if (repo.get("owner", {}).get("login", "").lower() != OWNER
             or repo.get("name", "").lower() != name.lower()
-            or repo.get("private") or repo.get("archived")
-            or TOPIC not in repo.get("topics", [])):
-        raise RuntimeError("Repository is not a public zonaro/redclaw-hub project.")
+            or repo.get("private") or repo.get("archived")):
+        raise RuntimeError("Repository is not a public zonaro project.")
+    if require_listed and TOPIC not in repo.get("topics", []) and name not in _state()["pinned"]:
+        raise RuntimeError("Add this repository to your RedClaw list before installing it.")
     return repo
 
 
@@ -73,10 +74,13 @@ def _digest(path: Path) -> str:
 
 def _state() -> dict:
     if not STATE.is_file():
-        return {"installed": {}}
+        return {"installed": {}, "pinned": []}
     data = json.loads(STATE.read_text(encoding="utf-8"))
     if not isinstance(data.get("installed"), dict):
         raise RuntimeError("Invalid project installation state.")
+    if not isinstance(data.get("pinned", []), list):
+        raise RuntimeError("Invalid pinned-project state.")
+    data.setdefault("pinned", [])
     return data
 
 
@@ -121,17 +125,48 @@ def _artifact(name: str) -> tuple[str, str, str, str] | None:
     return (tag, url, asset_name, checksum)
 
 
+def register(name: str, *, confirmed: bool) -> dict:
+    """Opt into an untagged public zonaro repo locally; never change GitHub topics."""
+    if not confirmed:
+        raise ValueError("Registration requires --yes.")
+    repo = _repository(name, require_listed=False)
+    name = _repo_name(repo["name"])
+    state = _state()
+    if name not in state["pinned"]:
+        state["pinned"].append(name)
+        _save(state)
+    return {"ok": True, "id": name, "status": "registered"}
+
+
+def unregister(name: str, *, confirmed: bool) -> dict:
+    if not confirmed:
+        raise ValueError("Unregistration requires --yes.")
+    name = _repo_name(name)
+    state = _state()
+    if name in state["installed"]:
+        raise RuntimeError("Uninstall the managed AppImage before removing this project from the list.")
+    state["pinned"] = [value for value in state["pinned"] if value != name]
+    _save(state)
+    return {"ok": True, "id": name, "status": "unregistered"}
+
+
 def discover() -> dict:
-    """List topic-matched repositories without executing any downloaded content."""
+    """List topic-matched and explicitly registered repositories. Metadata only."""
     query = urllib.parse.quote(f"user:{OWNER} topic:{TOPIC} archived:false")
     response = _json(f"https://api.github.com/search/repositories?q={query}&per_page=100")
-    state = _state()["installed"]
+    state = _state()
+    sources = {repo["name"]: repo for repo in response.get("items", [])
+               if repo.get("owner",{}).get("login","").lower() == OWNER}
+    for name in state["pinned"]:
+        if name not in sources:
+            sources[name] = _repository(name, require_listed=False)
+    installed = state["installed"]
     projects = []
-    for repo in response.get("items", []):
+    for repo in sources.values():
         if repo.get("owner", {}).get("login", "").lower() != OWNER or repo.get("archived"):
             continue
         name = _repo_name(repo["name"])
-        owned = state.get(name)
+        owned = installed.get(name)
         status = "not_installed"
         if owned:
             executable = Path(owned["path"])
@@ -143,6 +178,7 @@ def discover() -> dict:
             "id": name, "name": repo["name"], "description": repo.get("description") or "",
             "url": repo.get("html_url", ""), "status": status,
             "installed_tag": owned.get("tag") if owned else None,
+            "pinned": name in state["pinned"],
             "type": "AppImage (quando houver release e checksum)",
         })
     return {"ok": True, "projects": projects, "topic": TOPIC}

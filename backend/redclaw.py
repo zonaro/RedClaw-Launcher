@@ -64,6 +64,10 @@ def main(argv: list[str] | None = None) -> int:
     projects_uninstall = sub.add_parser("projects-uninstall")
     projects_uninstall.add_argument("--repo", required=True)
     projects_uninstall.add_argument("--yes", action="store_true")
+    for command_name in ("projects-register", "projects-unregister"):
+        command = sub.add_parser(command_name)
+        command.add_argument("--repo", required=True)
+        command.add_argument("--yes", action="store_true")
     custom_plan = sub.add_parser("custom-nautilus-plan")
     custom_plan.add_argument("--source", required=True)
     custom_install = sub.add_parser("custom-nautilus-install")
@@ -130,6 +134,10 @@ def main(argv: list[str] | None = None) -> int:
             data = gnome.set_enabled(args.slug, enabled=False, confirmed=args.yes)
         elif args.command == "projects-discover":
             data = projects.discover()
+        elif args.command == "projects-register":
+            data = projects.register(args.repo, confirmed=args.yes)
+        elif args.command == "projects-unregister":
+            data = projects.unregister(args.repo, confirmed=args.yes)
         elif args.command == "projects-plan":
             data = projects.plan(args.repo)
         elif args.command == "projects-install":
