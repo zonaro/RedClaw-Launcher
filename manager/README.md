@@ -31,7 +31,14 @@ cargo build --release
   restricted to the `zonaro` account.
 - Does not automatically execute scripts in discovered repositories.
 - GitHub-discovered projects not yet registered in the trusted backend are
-  informational only; independent signed-package installers are future work.
+  displayed with install/update/remove controls when their latest release supplies an architecture-compatible AppImage and SHA-256 checksum.
+
+For another owned project, add the GitHub repository topic `redclaw-hub` and publish
+an x86_64 or aarch64 AppImage plus `<asset-name>.sha256` (or SHA256SUMS).
+The native GitHub tab discovers those repositories; it never executes remote
+installation scripts or replaces untracked local files. Every download requires
+a read-only preview and explicit confirmation. A checksum checks transport
+integrity, not publisher trust; users must still trust the project.
 
 The UI never needs root itself; existing backend privileges/PolicyKit rules
 are unchanged. On the installed AppImage, the launch script sets

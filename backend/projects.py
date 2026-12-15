@@ -7,12 +7,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 from pathlib import Path
 import platform
 import re
-import shutil
-import tempfile
 import urllib.parse
 import urllib.request
 
@@ -101,6 +98,8 @@ def _artifact(name: str) -> tuple[str, str, str, str] | None:
         return None
     binary = binaries[0]
     asset_name = binary["name"]
+    if "/" in asset_name or "\\\\" in asset_name or asset_name in (".", ".."):
+        raise RuntimeError("Invalid release asset name.")
     checksum_assets = [a for a in assets if a.get("name") in (asset_name + ".sha256", "SHA256SUMS", "sha256sums.txt")]
     if not checksum_assets:
         return None
