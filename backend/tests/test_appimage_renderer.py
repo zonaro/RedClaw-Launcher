@@ -87,13 +87,13 @@ class AppImageLibraryTests(unittest.TestCase):
             subprocess.run(["bash", str(STRIP), str(appdir)], check=True)
             self.assertTrue((flutter_libs / "libflutter_linux_gtk.so").is_file())
 
-    def test_app_run_exposes_diagnostics_without_starting_flutter(self):
+    def test_app_run_exposes_native_diagnostics(self):
         result = subprocess.run(
             ["bash", str(LAUNCHER), "--redclaw-diagnostics"],
             check=True, capture_output=True, text=True,
         )
-        self.assertIn("Skia", result.stdout)
-        self.assertIn("Bundled host graphics libraries", result.stdout)
+        self.assertIn("GTK4 / libadwaita", result.stdout)
+        self.assertIn("Backend:", result.stdout)
 
     def test_all_build_scripts_parse(self):
         for source in (
