@@ -17,6 +17,7 @@ import engine
 
 OWNER = "zonaro"
 TOPIC = "redclaw-hub"
+DISCONTINUED = {"jolven", "jolven-iso"}
 MAX_BYTES = 512 * 1024 * 1024
 REPO_PATTERN = re.compile(r"^[a-zA-Z0-9_.-]{1,100}$")
 HEX_PATTERN = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -54,6 +55,8 @@ def _repo_name(name: str) -> str:
 
 def _repository(name: str, *, require_listed: bool = True) -> dict:
     name = _repo_name(name)
+    if name.lower() in DISCONTINUED:
+        raise ValueError("Este projeto foi descontinuado e não é distribuído pelo RedClaw.")
     repo = _json(f"https://api.github.com/repos/{OWNER}/{name}")
     if (repo.get("owner", {}).get("login", "").lower() != OWNER
             or repo.get("name", "").lower() != name.lower()
@@ -156,8 +159,11 @@ def discover() -> dict:
     response = _json(f"https://api.github.com/search/repositories?q={query}&per_page=100")
     state = _state()
     sources = {repo["name"]: repo for repo in response.get("items", [])
-               if repo.get("owner",{}).get("login","").lower() == OWNER}
+               if repo.get("owner",{}).get("login","").lower() == OWNER
+               and repo.get("name", "").lower() not in DISCONTINUED}
     for name in state["pinned"]:
+        if name.lower() in DISCONTINUED:
+            continue
         if name not in sources:
             sources[name] = _repository(name, require_listed=False)
     installed = state["installed"]

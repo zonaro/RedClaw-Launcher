@@ -16,6 +16,21 @@ class ProjectTests(unittest.TestCase):
                 projects._repo_name(bad)
         self.assertEqual(projects._repo_name("zonaro/example"), "example")
 
+    def test_discontinued_jolven_projects_excluded_from_catalog(self):
+        items = [
+            {"name": name, "owner": {"login": "zonaro"},
+             "description": "", "topics": ["redclaw-hub"], "archived": False}
+            for name in ("jolven", "jolven-iso", "valid-linux-tool")
+        ]
+        with tempfile.TemporaryDirectory() as directory, \
+             mock.patch.object(projects, "STATE", Path(directory) / "projects.json"), \
+             mock.patch.object(projects, "_json", return_value={"items": items}):
+            listing = projects.discover()
+            self.assertEqual([p["id"] for p in listing["projects"]], ["valid-linux-tool"])
+            for name in ("jolven", "jolven-iso"):
+                with self.assertRaisesRegex(ValueError, "descontinuado"):
+                    projects.register(name, confirmed=True)
+
     def test_only_owner_and_topic_are_accepted(self):
         valid = {"owner": {"login": "zonaro"}, "name": "example",
                  "topics": ["redclaw-hub"], "private": False, "archived": False}
