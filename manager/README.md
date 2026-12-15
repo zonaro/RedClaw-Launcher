@@ -88,3 +88,27 @@ provider settings belong in Mopivo's own window and process.
 RedClaw's desktop manager is **Rust-only**. Its existing Nautilus plugins and
 catalog/install backend intentionally remain Python. There is no Flutter
 runtime or Flutter source in the manager.
+
+
+## Additional repository integrations
+
+- **GNOME**: the catalog already includes Markdown Sticky Notes (GNOME Shell)
+  and GNOME Web Search Provider (D-Bus provider). Installed add-ons display a
+  **Configurar** button opening their own preferences windows.
+- **Projetos → Navegadores → AppImage Grab**: install/update/remove a
+  commit-pinned browser integration from \`zonaro/AppImage-Grab\`. Requires
+  Git, Python 3 and Linux. Downloads the user's approved Git revision, checks
+  the resulting commit **before executing its installer**, and records owned
+  files. Does not inject browser extensions or automatically enable downloads.
+  Follow the local guide in your browser after installing the host.
+- **Remove AI Watermarks** is already listed in the file manager catalog.
+  Do not separately execute the legacy multi-file-manager installer.
+- **Mopivo** remains an independent standalone wallpaper app, currently in
+  planning and without an installable Linux release.
+
+The AppImage Grab integration runs a reviewed **GitHub commit**, not an
+officially signed package. Treat this as execution of user-approved source
+code: commit hashes pin identity, but are not a publisher signature.
+
+For design rationale, safety and ownership rules see
+\`docs/integrations.md\`.

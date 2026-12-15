@@ -13,6 +13,15 @@
   project currently has no Linux release to install; RedClaw displays a
   non-interactive upcoming-project entry rather than pretending to manage it.
 
+- **GNOME add-ons:** Markdown Sticky Notes and GNOME Web Search Provider are
+  already supported; native **Configurar** actions open their independent
+  preferences.
+- **Browser integrations / AppImage Grab:** install or update the browser's
+  Native Messaging bridge from an explicitly approved Git commit and then
+  manually enable the extension using the generated local guide.
+- **AI watermark tools:** already present in the file-manager extension catalog,
+  with no duplicate installer.
+
 The RedClaw desktop manager is written in **Rust**, with no Flutter sources.
 Its Python Nautilus extensions and supporting Python installation backend
 remain unchanged. See [integration design](docs/integrations.md).

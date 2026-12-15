@@ -13,6 +13,7 @@ import portable
 import projects
 import custom_nautilus
 import scrcpy_installer
+import appimage_grab
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -87,6 +88,14 @@ def main(argv: list[str] | None = None) -> int:
     scrcpy_install.add_argument("--approve-download", action="store_true")
     scrcpy_uninstall = sub.add_parser("scrcpy-uninstall")
     scrcpy_uninstall.add_argument("--yes", action="store_true")
+    sub.add_parser("appimage-grab-status")
+    sub.add_parser("appimage-grab-plan")
+    grab_install = sub.add_parser("appimage-grab-install")
+    grab_install.add_argument("--revision", required=True)
+    grab_install.add_argument("--yes", action="store_true")
+    grab_install.add_argument("--approve-code", action="store_true")
+    grab_uninstall = sub.add_parser("appimage-grab-uninstall")
+    grab_uninstall.add_argument("--yes", action="store_true")
     args = parser.parse_args(argv)
     as_json = args.json
     try:
@@ -141,6 +150,15 @@ def main(argv: list[str] | None = None) -> int:
             data = gnome.set_enabled(args.slug, enabled=True, confirmed=args.yes)
         elif args.command == "gnome-disable":
             data = gnome.set_enabled(args.slug, enabled=False, confirmed=args.yes)
+        elif args.command == "appimage-grab-status":
+            data = appimage_grab.status()
+        elif args.command == "appimage-grab-plan":
+            data = appimage_grab.plan()
+        elif args.command == "appimage-grab-install":
+            data = appimage_grab.install(args.revision, confirmed=args.yes,
+                                         approve_code=args.approve_code)
+        elif args.command == "appimage-grab-uninstall":
+            data = appimage_grab.uninstall(confirmed=args.yes)
         elif args.command == "scrcpy-status":
             data = scrcpy_installer.status()
         elif args.command == "scrcpy-plan":

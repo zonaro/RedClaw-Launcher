@@ -318,8 +318,9 @@ impl Ui {
         for addon in section["addons"].as_array().into_iter().flatten() {
             let slug = value(addon, "id").to_string();
             let status = value(addon, "status");
-            let subtitle = format!("{} · {} · {}", value(addon, "kind"),
-                value(addon, "repo"), self.t(status));
+            let subtitle = format!("{} · {} · {}\n{}",
+                value(addon, "kind"), value(addon, "repo"),
+                self.t(status), value(addon, "description"));
             let row = adw::ActionRow::builder()
                 .title(value(addon, "name")).subtitle(subtitle.as_str()).build();
             let protected = matches!(status, "external" | "modified");
@@ -334,12 +335,52 @@ impl Ui {
                         if status == "disabled" { Operation::Enable } else { Operation::Disable });
                 }
                 if matches!(status, "installed" | "disabled") {
+                    if matches!(slug.as_str(), "markdown-sticky-notes" | "web-search-provider") {
+                        let configure = gtk::Button::with_label("Configurar");
+                        let ui = self.clone();
+                        let selected = slug.clone();
+                        configure.connect_clicked(move |_| ui.configure_gnome(&selected));
+                        row.add_suffix(&configure);
+                    }
                     self.action_button(&row, &self.t("remove"), Target::Gnome, slug, Operation::Remove);
                 }
             }
             list.append(&row);
         }
         self.gnome.append(&list);
+    }
+    fn configure_gnome(&self, name: &str) {
+        let kind = name.to_string();
+        let ui = self.clone();
+        background(move || -> Result<(), String> {
+            let mut command = match kind.as_str() {
+                "markdown-sticky-notes" => {
+                    let mut cmd = Command::new("gnome-extensions");
+                    cmd.args(["prefs", "notes@redclaw.com.br"]);
+                    cmd
+                }
+                "web-search-provider" => {
+                    let home = std::env::var_os("HOME")
+                        .ok_or_else(|| "HOME não encontrado".to_string())?;
+                    Command::new(PathBuf::from(home).join(
+                        ".local/bin/gnome-web-search-provider-config"))
+                }
+                _ => return Err("Configuração indisponível para este projeto.".into()),
+            };
+            command.env_remove("LD_LIBRARY_PATH")
+                .env_remove("PYTHONPATH")
+                .env_remove("GI_TYPELIB_PATH")
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn()
+                .map_err(|e| format!("Não foi possível abrir as preferências: {e}"))?;
+            Ok(())
+        }, move |result| {
+            match result {
+                Ok(_) => ui.status.set_text("Preferências abertas em uma janela separada."),
+                Err(err) => ui.notify(&err),
+            }
+        });
     }
     fn pick_custom_file(&self) {
         if self.busy.get() { return; }
@@ -778,6 +819,163 @@ impl Ui {
         });
         dialog.present();
     }
+    fn refresh_appimage_grab(&self) {
+        let ui = self.clone();
+        background(|| backend(&["appimage-grab-status".into()]), move |result| match result {
+            Ok(data) => {
+                let installed = data["installed"] == true;
+                let conflict = value(&data, "conflict");
+                let revision = value(&data, "revision");
+                let subtitle = if !conflict.is_empty() {
+                    format!("Instalação não gerenciada ou modificada · {conflict}")
+                } else if installed {
+                    format!("Bridge e navegador · Instalado na revisão {}", &revision[..revision.len().min(12)])
+                } else {
+                    "Extensão de navegador e bridge Python · Instalação manual no navegador após baixar".into()
+                };
+                let list = gtk::ListBox::new();
+                list.set_selection_mode(gtk::SelectionMode::None);
+                list.add_css_class("boxed-list");
+                let row = adw::ActionRow::builder().title("AppImage Grab")
+                    .subtitle(subtitle.as_str()).build();
+                if data["supported"] == true && conflict.is_empty() {
+                    let install = gtk::Button::with_label(if installed { "Atualizar…" } else { "Instalar…" });
+                    let current = ui.clone();
+                    install.connect_clicked(move |_| current.prepare_appimage_grab(false));
+                    row.add_suffix(&install);
+                    if installed {
+                        let remove = gtk::Button::with_label("Remover…");
+                        let current = ui.clone();
+                        remove.connect_clicked(move |_| current.prepare_appimage_grab(true));
+                        row.add_suffix(&remove);
+                    }
+                }
+                let guide = value(&data, "guide");
+                if !guide.is_empty() {
+                    let button = gtk::Button::with_label("Abrir guia");
+                    let guide_path = guide.to_string();
+                    button.connect_clicked(move |_| {
+                        let file = gtk::gio::File::for_path(&guide_path);
+                        let _ = gtk::gio::AppInfo::launch_default_for_uri(
+                            &file.uri(), None::<&gtk::gio::AppLaunchContext>);
+                    });
+                    row.add_suffix(&button);
+                }
+                let repository = gtk::Button::with_label("GitHub");
+                repository.connect_clicked(|_| {
+                    let _ = gtk::gio::AppInfo::launch_default_for_uri(
+                        "https://github.com/zonaro/AppImage-Grab",
+                        None::<&gtk::gio::AppLaunchContext>);
+                });
+                row.add_suffix(&repository);
+                list.append(&row);
+                ui.projects.append(&list);
+                let explain = gtk::Label::new(Some(
+                    "O RedClaw instala o Native Messaging Host e prepara arquivos para Chrome/Chromium e Firefox. A ativação da extensão continua manual no navegador; Gear Lever ou Shelly gerenciam os AppImages baixados."));
+                explain.set_xalign(0.0);
+                explain.set_wrap(true);
+                ui.projects.append(&explain);
+            }
+            Err(err) => ui.notify(&format!("AppImage Grab: {err}")),
+        });
+    }
+    fn prepare_appimage_grab(&self, remove: bool) {
+        if self.busy.replace(true) { return; }
+        if remove {
+            self.confirm_appimage_grab(None);
+        } else {
+            self.status.set_text("Verificando a revisão do AppImage Grab no GitHub…");
+            let ui = self.clone();
+            background(|| backend(&["appimage-grab-plan".into()]), move |result| {
+                match result {
+                    Ok(plan) => ui.confirm_appimage_grab(Some(plan)),
+                    Err(err) => {
+                        ui.busy.set(false);
+                        ui.notify(&format!("AppImage Grab: {err}"));
+                    }
+                }
+            });
+        }
+    }
+    fn confirm_appimage_grab(&self, plan: Option<Value>) {
+        let remove = plan.is_none();
+        let dialog = gtk::Dialog::with_buttons(
+            Some(if remove { "Remover AppImage Grab?" } else { "Instalar AppImage Grab?" }),
+            Some(&self.window), gtk::DialogFlags::MODAL,
+            &[("Cancelar", gtk::ResponseType::Cancel),
+              (if remove { "Remover" } else { "Instalar" }, gtk::ResponseType::Accept)]);
+        dialog.set_default_size(560,-1);
+        let area = dialog.content_area();
+        area.set_spacing(12);
+        area.set_margin_top(16);
+        area.set_margin_bottom(16);
+        area.set_margin_start(16);
+        area.set_margin_end(16);
+        let details = if let Some(plan) = &plan {
+            let rev = value(plan,"latest_revision");
+            format!(
+                "Origem: zonaro/AppImage-Grab\nRevisão Git: {rev}\nDestino: {}\n\nO RedClaw baixa e executa o instalador desta revisão específica do GitHub, com as permissões do seu usuário. O código será executado apenas após confirmação. Não há sudo, nem instalação forçada de extensões no navegador. O browser precisa ativá-la manualmente.",
+                value(plan,"destination"))
+        } else {
+            "Remove somente a integração do AppImage Grab que o RedClaw instalou e que não foi modificada. Os aplicativos gerenciados pelo Gear Lever ou Shelly são preservados. Remova a extensão manualmente no navegador.".to_string()
+        };
+        let label = gtk::Label::new(Some(&details));
+        label.set_selectable(true);
+        label.set_wrap(true);
+        label.set_xalign(0.0);
+        area.append(&label);
+        let approval = gtk::CheckButton::with_label(
+            "Autorizo baixar esta revisão e executar seu instalador com minha conta.");
+        if !remove { area.append(&approval); }
+        let ui = self.clone();
+        dialog.connect_response(move |dialog, response| {
+            if response == gtk::ResponseType::Accept {
+                if !remove && !approval.is_active() {
+                    ui.busy.set(false);
+                    ui.notify("É necessário aprovar a execução do instalador antes de continuar.");
+                    dialog.close();
+                    return;
+                }
+                let args = if let Some(plan) = &plan {
+                    vec!["appimage-grab-install".into(), "--revision".into(),
+                        value(plan,"latest_revision").into(),
+                        "--yes".into(), "--approve-code".into()]
+                } else {
+                    vec!["appimage-grab-uninstall".into(), "--yes".into()]
+                };
+                ui.status.set_text(if remove {
+                    "Removendo os arquivos gerenciados do AppImage Grab…"
+                } else {
+                    "Instalando bridge e preparando extensão para o navegador…"
+                });
+                let after = ui.clone();
+                background(move || backend(&args), move |result| {
+                    after.busy.set(false);
+                    match result {
+                        Ok(data) => {
+                            after.notify(if remove {
+                                "Bridge removido; retire também a extensão do navegador."
+                            } else {
+                                "Bridge instalado. Abra o guia e ative a extensão no navegador."
+                            });
+                            if !remove && !value(&data,"guide").is_empty() {
+                                let file = gtk::gio::File::for_path(value(&data,"guide"));
+                                let _ = gtk::gio::AppInfo::launch_default_for_uri(
+                                    &file.uri(), None::<&gtk::gio::AppLaunchContext>);
+                            }
+                            after.discover();
+                        }
+                        Err(err) => {
+                            after.notify(&format!("AppImage Grab: {err}"));
+                            after.discover();
+                        }
+                    }
+                });
+            } else { ui.busy.set(false); }
+            dialog.close();
+        });
+        dialog.present();
+    }
     fn discover(&self) {
         Self::clear(&self.projects);
         Self::heading(&self.projects, "Meus projetos",
@@ -789,6 +987,9 @@ impl Ui {
             .subtitle("Wallpapers · Em planejamento. Aplicativo standalone, sem release Linux para instalar.").build();
         upcoming.append(&mopivo);
         self.projects.append(&upcoming);
+        Self::heading(&self.projects, "Navegadores", "Extensões de navegador integradas aos gerenciadores Linux.");
+        self.refresh_appimage_grab();
+        Self::heading(&self.projects, "Outros aplicativos", "Repositórios com releases AppImage verificáveis.");
         let ui = self.clone();
         background(|| backend(&["projects-discover".into()]), move |result| {
             match result {
