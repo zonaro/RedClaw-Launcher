@@ -87,6 +87,7 @@ struct Ui {
     files: gtk::Box,
     gnome: gtk::Box,
     projects: gtk::Box,
+    scrcpy: gtk::Box,
     inventory: Rc<RefCell<Option<Value>>>,
     selected_manager: Rc<RefCell<String>>,
     search: gtk::SearchEntry,
@@ -638,10 +639,156 @@ impl Ui {
         });
         dialog.present();
     }
+    fn refresh_scrcpy(&self) {
+        Self::clear(&self.scrcpy);
+        Self::heading(&self.scrcpy, "scrcpy / Android",
+            "Instalação Linux do scrcpy usando o instalador oficial do projeto scrcpy-installer do Zonaro.");
+        let ui = self.clone();
+        background(|| backend(&["scrcpy-status".into()]), move |result| match result {
+            Ok(data) => {
+                let version = value(&data, "version");
+                let installed = data["installed"] == true;
+                let external = value(&data, "external");
+                let summary = if installed {
+                    format!("Instalado em ~/.local · Versão {version}")
+                } else if !external.is_empty() {
+                    format!("RedClaw não gerencia esta instalação. scrcpy encontrado em {external}")
+                } else {
+                    "Não instalado pelo RedClaw".to_string()
+                };
+                let label = gtk::Label::new(Some(&summary));
+                label.set_xalign(0.0);
+                label.set_wrap(true);
+                ui.scrcpy.append(&label);
+                let conflict = value(&data, "conflict");
+                if !conflict.is_empty() {
+                    let warning = gtk::Label::new(Some(&format!("Operação bloqueada: {conflict}")));
+                    warning.set_xalign(0.0);
+                    warning.set_wrap(true);
+                    ui.scrcpy.append(&warning);
+                }
+                if data["supported"] != true {
+                    let unsupported = gtk::Label::new(Some(
+                        "Este adaptador suporta Linux x86_64 com glibc. Nas outras arquiteturas, use o gerenciador da distribuição."));
+                    unsupported.set_wrap(true);
+                    unsupported.set_xalign(0.0);
+                    ui.scrcpy.append(&unsupported);
+                }
+                let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+                let install = gtk::Button::with_label(if installed { "Buscar atualização…" } else { "Instalar scrcpy…" });
+                install.add_css_class("suggested-action");
+                install.set_sensitive(data["supported"] == true && conflict.is_empty());
+                let current = ui.clone();
+                install.connect_clicked(move |_| current.prepare_scrcpy(false));
+                buttons.append(&install);
+                if installed {
+                    let remove = gtk::Button::with_label("Desinstalar…");
+                    remove.add_css_class("destructive-action");
+                    remove.set_sensitive(conflict.is_empty());
+                    let current = ui.clone();
+                    remove.connect_clicked(move |_| current.prepare_scrcpy(true));
+                    buttons.append(&remove);
+                }
+                let website = gtk::Button::with_label("Repositório do instalador");
+                website.connect_clicked(|_| {
+                    let _ = gtk::gio::AppInfo::launch_default_for_uri(
+                        "https://github.com/zonaro/scrcpy-installer",
+                        None::<&gtk::gio::AppLaunchContext>);
+                });
+                buttons.append(&website);
+                ui.scrcpy.append(&buttons);
+                let note = gtk::Label::new(Some(
+                    "O instalador é uma cópia revisada do scrcpy-installer e usa releases oficiais Genymobile/scrcpy com SHA-256 obrigatório. Operação limitada a ~/.local, sem sudo e sem instalar dependências. Para ativar depuração USB e criar atalhos por dispositivo, consulte o repositório."));
+                note.set_wrap(true);
+                note.set_xalign(0.0);
+                ui.scrcpy.append(&note);
+            }
+            Err(err) => ui.notify(&format!("scrcpy: {err}")),
+        });
+    }
+    fn prepare_scrcpy(&self, remove: bool) {
+        if self.busy.replace(true) { return; }
+        if remove {
+            self.confirm_scrcpy(None);
+        } else {
+            self.status.set_text("Consultando a release oficial do scrcpy…");
+            let ui = self.clone();
+            background(|| backend(&["scrcpy-plan".into()]), move |result| match result {
+                Ok(plan) => ui.confirm_scrcpy(Some(plan)),
+                Err(err) => {
+                    ui.busy.set(false);
+                    ui.notify(&format!("scrcpy: {err}"));
+                }
+            });
+        }
+    }
+    fn confirm_scrcpy(&self, plan: Option<Value>) {
+        let remove = plan.is_none();
+        let dialog = gtk::Dialog::with_buttons(
+            Some(if remove { "Desinstalar scrcpy?" } else { "Instalar scrcpy?" }),
+            Some(&self.window), gtk::DialogFlags::MODAL,
+            &[("Cancelar", gtk::ResponseType::Cancel),
+              (if remove { "Remover" } else { "Instalar" }, gtk::ResponseType::Accept)]);
+        dialog.set_default_size(530, -1);
+        let area = dialog.content_area();
+        area.set_margin_top(16);
+        area.set_margin_bottom(16);
+        area.set_margin_start(16);
+        area.set_margin_end(16);
+        area.set_spacing(12);
+        let message = if let Some(plan) = &plan {
+            format!("Release oficial: {}\nDestino: {}\nFonte: {}\n\nNenhum pacote do sistema será instalado. O checksum SHA-256 é obrigatório e a operação não usa sudo. Confirme apenas se confia na origem.",
+                value(plan,"tag"),value(plan,"local_prefix"),value(plan,"download_origin"))
+        } else {
+            "Remover apenas a instalação local do scrcpy (~/.local) gerenciada pelo instalador. Versões instaladas pelo sistema não serão removidas.".to_string()
+        };
+        let label = gtk::Label::new(Some(&message));
+        label.set_xalign(0.0);
+        label.set_wrap(true);
+        label.set_selectable(true);
+        area.append(&label);
+        let approval = gtk::CheckButton::with_label("Autorizo baixar e instalar o executável da release oficial.");
+        if !remove { area.append(&approval); }
+        let ui = self.clone();
+        dialog.connect_response(move |dialog,response| {
+            if response == gtk::ResponseType::Accept {
+                if !remove && !approval.is_active() {
+                    ui.busy.set(false);
+                    ui.notify("Autorize o download para instalar.");
+                    dialog.close();
+                    return;
+                }
+                let args = if let Some(plan) = &plan {
+                    vec!["scrcpy-install".into(),"--tag".into(),value(plan,"tag").into(),
+                         "--yes".into(),"--approve-download".into()]
+                } else {
+                    vec!["scrcpy-uninstall".into(),"--yes".into()]
+                };
+                ui.status.set_text(if remove { "Removendo scrcpy…" } else { "Instalando scrcpy…" });
+                let after = ui.clone();
+                background(move || backend(&args), move |result| {
+                    after.busy.set(false);
+                    match result {
+                        Ok(_) => { after.notify("Operação scrcpy concluída."); after.refresh_scrcpy(); }
+                        Err(err) => { after.notify(&format!("scrcpy: {err}")); after.refresh_scrcpy(); }
+                    }
+                });
+            } else { ui.busy.set(false); }
+            dialog.close();
+        });
+        dialog.present();
+    }
     fn discover(&self) {
         Self::clear(&self.projects);
         Self::heading(&self.projects, "Meus projetos",
-            "Repositórios zonaro com topic redclaw-hub. Instalação automática apenas para releases AppImage com SHA-256.");
+            "Aplicativos independentes. Instalação de releases AppImage disponíveis, sem misturar suas interfaces ao RedClaw.");
+        let upcoming = gtk::ListBox::new();
+        upcoming.set_selection_mode(gtk::SelectionMode::None);
+        upcoming.add_css_class("boxed-list");
+        let mopivo = adw::ActionRow::builder().title("Mopivo")
+            .subtitle("Wallpapers · Em planejamento. Aplicativo standalone, sem release Linux para instalar.").build();
+        upcoming.append(&mopivo);
+        self.projects.append(&upcoming);
         let ui = self.clone();
         background(|| backend(&["projects-discover".into()]), move |result| {
             match result {
@@ -913,9 +1060,11 @@ fn main() {
         files_view.append(&files);
         let gnome = gtk::Box::new(gtk::Orientation::Vertical, 12);
         let projects = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        let scrcpy = gtk::Box::new(gtk::Orientation::Vertical, 12);
         stack.add_titled(&scrolled(&files_view), Some("files"), "Arquivos");
         stack.add_titled(&scrolled(&gnome), Some("gnome"), "GNOME");
-        stack.add_titled(&scrolled(&projects), Some("projects"), "GitHub");
+        stack.add_titled(&scrolled(&projects), Some("projects"), "Projetos");
+        stack.add_titled(&scrolled(&scrcpy), Some("scrcpy"), "Android");
         switcher.set_stack(Some(&stack));
         layout.append(&stack);
         let status = gtk::Label::new(Some("Carregando…"));
@@ -925,7 +1074,7 @@ fn main() {
         overlay.set_child(Some(&layout));
         window.set_content(Some(&overlay));
         let ui = Ui {
-            window: window.clone(), overlay, status, files, gnome, projects,
+            window: window.clone(), overlay, status, files, gnome, projects, scrcpy,
             inventory: Rc::new(RefCell::new(None)),
             selected_manager: Rc::new(RefCell::new(String::new())),
             search: search.clone(), filter: filter.clone(), language: language.clone(),
@@ -947,10 +1096,15 @@ fn main() {
             });
         });
         let refresh_ui = ui.clone();
-        refresh.connect_clicked(move |_| { refresh_ui.refresh(); refresh_ui.discover(); });
+        refresh.connect_clicked(move |_| {
+            refresh_ui.refresh();
+            refresh_ui.discover();
+            refresh_ui.refresh_scrcpy();
+        });
         ui.apply_language();
         ui.refresh();
         ui.discover();
+        ui.refresh_scrcpy();
         window.present();
     });
     app.run();

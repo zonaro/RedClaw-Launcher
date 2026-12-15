@@ -12,6 +12,7 @@ import gnome
 import portable
 import projects
 import custom_nautilus
+import scrcpy_installer
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -78,6 +79,14 @@ def main(argv: list[str] | None = None) -> int:
     custom_remove = sub.add_parser("custom-nautilus-uninstall")
     custom_remove.add_argument("--name", required=True)
     custom_remove.add_argument("--yes", action="store_true")
+    sub.add_parser("scrcpy-status")
+    sub.add_parser("scrcpy-plan")
+    scrcpy_install = sub.add_parser("scrcpy-install")
+    scrcpy_install.add_argument("--tag", required=True)
+    scrcpy_install.add_argument("--yes", action="store_true")
+    scrcpy_install.add_argument("--approve-download", action="store_true")
+    scrcpy_uninstall = sub.add_parser("scrcpy-uninstall")
+    scrcpy_uninstall.add_argument("--yes", action="store_true")
     args = parser.parse_args(argv)
     as_json = args.json
     try:
@@ -132,6 +141,15 @@ def main(argv: list[str] | None = None) -> int:
             data = gnome.set_enabled(args.slug, enabled=True, confirmed=args.yes)
         elif args.command == "gnome-disable":
             data = gnome.set_enabled(args.slug, enabled=False, confirmed=args.yes)
+        elif args.command == "scrcpy-status":
+            data = scrcpy_installer.status()
+        elif args.command == "scrcpy-plan":
+            data = scrcpy_installer.plan()
+        elif args.command == "scrcpy-install":
+            data = scrcpy_installer.install(args.tag, confirmed=args.yes,
+                                            approve_download=args.approve_download)
+        elif args.command == "scrcpy-uninstall":
+            data = scrcpy_installer.uninstall(confirmed=args.yes)
         elif args.command == "projects-discover":
             data = projects.discover()
         elif args.command == "projects-register":

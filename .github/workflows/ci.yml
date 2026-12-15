@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'integrations/**'
       - 'scripts/**'
       - 'docs/**'
       - 'assets/**'
@@ -32,8 +33,10 @@ jobs:
         run: python3 -m unittest discover -s backend/tests -p 'test_*.py' -v
       - name: Check inventory JSON output
         run: python3 backend/redclaw.py --json inventory | python3 -m json.tool > /dev/null
-      - name: Validate AppImage build script
-        run: bash -n scripts/build-appimage.sh
+      - name: Validate AppImage and integrated scrcpy scripts
+        run: |
+          bash -n scripts/build-appimage.sh
+          bash -n integrations/scrcpy-installer/install.sh
       - name: Validate landing page JavaScript
         run: |
           node --check docs/exts.js

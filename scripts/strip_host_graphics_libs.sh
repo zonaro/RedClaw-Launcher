@@ -13,8 +13,8 @@ APPDIR="$1"
   exit 2
 }
 
-# Keep libflutter_linux_gtk.so and other Flutter runtime libraries.
-# Remove ONLY driver / display-server interfaces, not GTK or Flutter itself.
+# Keep GTK4/libadwaita and other native UI libraries.
+# Remove ONLY host-specific GPU/Wayland interfaces, never the native GTK toolkit.
 PATTERNS=(
   'libGL.so*' 'libGLX*.so*' 'libGLdispatch.so*'
   'libOpenGL.so*' 'libEGL*.so*' 'libGLES*.so*'

@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-The existing Nautilus Python plugins are preserved and remain the full-featured implementation. The new **Flutter Linux manager** and **Python 3 standard-library backend** provide an initial, incremental universal layer. **Cross-file-manager parity is not complete**; the user interface explicitly identifies partially supported or incompatible extensions.
+The existing Nautilus Python plugins are preserved and remain the full-featured implementation. The new **native Rust/GTK4/libadwaita Linux manager** and **Python 3 standard-library backend** provide an initial, incremental universal layer. **Cross-file-manager parity is not complete**; the user interface explicitly identifies partially supported or incompatible extensions.
 
 Core issues: #58–#70. Rebranding: #71. Optional AI watermark add-ons: #72–#75.
 
@@ -14,8 +14,8 @@ Core issues: #58–#70. Rebranding: #71. Optional AI watermark add-ons: #72–#7
 - `backend/adapters.py`: initial desktop integrations for Nautilus, Dolphin, Nemo, Caja, Thunar, PCManFM-Qt (experimental).
 - `backend/portable.py`: independent portable operations: SHA-256, absolute-path clipboard, safe ZIP/TAR extraction and image-to-PNG.
 - `backend/dependencies.py`: dependency planning, native apt/dnf/pacman/zypper packages and PolicyKit authorization.
-- `manager/`: Flutter desktop UI, localized in pt-BR, en, es, fr, de.
-- `scripts/build-appimage.sh`: builds Flutter Linux and a bundled AppImage; backend/runtime files are included.
+- `manager/`: Rust/GTK4/libadwaita desktop UI, localized in pt-BR, en, es, fr, de.
+- `scripts/build-appimage.sh`: builds the native Rust manager and a bundled AppImage; backend/runtime files are included.
 
 ## Separation by file manager
 
@@ -36,11 +36,11 @@ All other modules remain incompatible with non-Nautilus managers until dedicated
 
 ## Installed extensions and activation state
 
-The Flutter manager now supports `install`, `uninstall`, `enable` and `disable` for each individual `(file manager, extension)` combination. Disabling **moves only owned entrypoint/menu files** out of the file manager's discovery path into private XDG state; it does not delete content, settings, shared Python helpers or host packages. Re-enabling restores the same file bytes and modes. The old Nautilus-only `extensions-manager.py` has been retired and removed from the installer, catalogue and Debian package manifest.
+The Rust manager now supports `install`, `uninstall`, `enable` and `disable` for each individual `(file manager, extension)` combination. Disabling **moves only owned entrypoint/menu files** out of the file manager's discovery path into private XDG state; it does not delete content, settings, shared Python helpers or host packages. Re-enabling restores the same file bytes and modes. The old Nautilus-only `extensions-manager.py` has been retired and removed from the installer, catalogue and Debian package manifest.
 
 **Legacy Nautilus migration:** the manager detects both regular plugins and previously disabled plugins from `~/.local/share/nautilus-python/extensions/disabled/`. With explicit confirmation, it can adopt just the main plugin file, never untracked shared helpers. Installed package symlinks and modified files cannot be adopted automatically. Existing `extensions-manager.py` can be removed from the context menu with an on-disk backup. New versions do not silently remove old installs.
 
-The Flutter language selector also writes the existing `~/.config/nautilus-extensions/language` preference, preserving localization compatibility with old Nautilus plugins. Non-Nautilus service menus use native localized names.
+The Rust language selector also writes the existing `~/.config/nautilus-extensions/language` preference, preserving localization compatibility with old Nautilus plugins. Non-Nautilus service menus use native localized names.
 
 ```bash
 python3 backend/redclaw.py --json enable --fm dolphin --slug file-tools --yes
@@ -69,7 +69,7 @@ The GUI shows a dependency plan and asks for confirmation. Installing missing pa
 
 The build version is **`YY.DDD.HHMM`**, with padded day-of-year 001–366 and 24-hour time in **America/Sao_Paulo**, captured at compilation start. Example: `26.316.2043`. Distinct builds in the same minute intentionally share the same version; GitHub Releases are not overwritten if the version already exists.
 
-Workflow: `.github/workflows/appimage-release.yml` builds on the main branch and via manual dispatch, runs unit tests and Flutter analysis/tests, constructs `RedClaw_File_Tools-<version>-x86_64.AppImage`, generates its SHA-256 checksum, and publishes a GitHub Release **in English**. The manager user interface offers pt-BR, English, Spanish, French and German.
+Workflow: `.github/workflows/appimage-release.yml` builds on the main branch and via manual dispatch, runs Python and Rust unit tests plus a native GTK4 smoke test, constructs `RedClaw_File_Tools-<version>-x86_64.AppImage`, generates its SHA-256 checksum, and publishes a GitHub Release **in English**. The manager user interface offers pt-BR, English, Spanish, French and German.
 
 ## Safety and limitations
 

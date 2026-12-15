@@ -4,6 +4,19 @@
 
 > **Current status:** the universal manager and build workflow are the initial implementation. Nautilus retains the original plugins; Dolphin, Nemo, Caja, Thunar and (experimental) PCManFM-Qt currently support only selected portable actions. See [universal architecture and limitations](docs/universal/architecture.md). Do not interpret compatibility as full feature parity.
 
+## Project integrations
+
+- **Android / scrcpy:** built-in GTK4 installation and update panel backed by
+  the reviewed `zonaro/scrcpy-installer` Linux script, with mandatory upstream
+  checksums, explicit confirmation, and user-local installation only.
+- **Mopivo:** future standalone wallpaper manager. Its separate development
+  project currently has no Linux release to install; RedClaw displays a
+  non-interactive upcoming-project entry rather than pretending to manage it.
+
+The RedClaw desktop manager is written in **Rust**, with no Flutter sources.
+Its Python Nautilus extensions and supporting Python installation backend
+remain unchanged. See [integration design](docs/integrations.md).
+
 ## AppImage manager
 
 GitHub Releases: [Download RedClaw Launcher](https://github.com/zonaro/RedClaw-Launcher/releases).
@@ -29,7 +42,7 @@ cargo run
 bash scripts/build-appimage.sh
 ```
 
-The native manager is in `manager/src/main.rs`; the original Python backend and Nautilus extension scripts remain intact. The GitHub tab discovers public `zonaro` repositories tagged `redclaw-hub` or registered manually. It installs only AppImage releases that publish a SHA-256 checksum, with explicit approval; it never runs remote installation scripts. Other package formats still need dedicated adapters.\n\nBuilds are named `YY.DDD.HHMM` using the **America/Sao_Paulo** date and time at compilation. CI runs [the AppImage release workflow](.github/workflows/appimage-release.yml), publishes `RedClaw_File_Tools-<version>-x86_64.AppImage`, and creates **English-language GitHub Releases** with SHA-256 checksums.
+The native manager is in `manager/src/main.rs`; the original Python backend and Nautilus extension scripts remain intact. The Projects tab discovers public `zonaro` repositories tagged `redclaw-hub` or registered manually. It installs only AppImage releases that publish a SHA-256 checksum, with explicit approval; it never runs remote installation scripts. Other package formats still need dedicated adapters.\n\nBuilds are named `YY.DDD.HHMM` using the **America/Sao_Paulo** date and time at compilation. CI runs [the AppImage release workflow](.github/workflows/appimage-release.yml), publishes `RedClaw_File_Tools-<version>-x86_64.AppImage`, and creates **English-language GitHub Releases** with SHA-256 checksums.
 
 **Optional AI watermark integration:** tracked in [#72](https://github.com/zonaro/RedClaw-File-Tools/issues/72); it is not installed with the default extensions.
 

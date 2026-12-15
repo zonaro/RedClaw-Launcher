@@ -14,10 +14,12 @@ APPDIR="$ROOT/build/AppDir"
 OUTDIR="$ROOT/dist"
 rm -rf -- "$APPDIR"
 mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/redclaw-file-tools/backend" \
-  "$APPDIR/usr/share/redclaw-file-tools/payload" "$OUTDIR"
+  "$APPDIR/usr/share/redclaw-file-tools/payload" \
+  "$APPDIR/usr/share/redclaw-file-tools/integrations/scrcpy-installer" "$OUTDIR"
 install -m 0755 "$BIN" "$APPDIR/usr/bin/redclaw_file_tools"
 
 # Preserve the Python payload and existing installation backend verbatim.
+cp "$ROOT/integrations/scrcpy-installer/install.sh" "$APPDIR/usr/share/redclaw-file-tools/integrations/scrcpy-installer/install.sh"
 for file in "$ROOT"/backend/*.py "$ROOT"/backend/*.json; do
   cp "$file" "$APPDIR/usr/share/redclaw-file-tools/backend/"
 done

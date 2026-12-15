@@ -58,3 +58,33 @@ removed as long as they remain unchanged.
 **Security warning:** Nautilus executes imported Python plugins as the current
 user at its next start. Only import source you have inspected and trust.
 This feature does not install arbitrary shell scripts or system packages.
+
+
+## Android / scrcpy integration
+
+The **Android** section uses an embedded, reviewed copy of
+[zonaro/scrcpy-installer](https://github.com/zonaro/scrcpy-installer) to manage
+scrcpy for the current Linux user. It never executes scripts downloaded at
+runtime, never invokes sudo, never installs distribution packages, and fails if
+the official release SHA256SUMS cannot be verified. Runtime prerequisites
+(libudev and a compatible adb) remain the user's responsibility.
+
+The Python adapter is `backend/scrcpy_installer.py`; the reviewed script is in
+`integrations/scrcpy-installer/install.sh`. The script is packaged by
+`scripts/build-appimage.sh` and located through `REDCLAW_SCRCPY_SCRIPT`.
+
+## Mopivo (future integration)
+
+Mopivo is an **independent wallpaper manager**, not another RedClaw settings
+screen. Its private repository currently contains planning materials only, with
+no executable release. The RedClaw Projects catalog shows an honest
+"planning" placeholder. When the project publishes an AppImage and checksum,
+register the public `zonaro/mopivo` repository (or add the `redclaw-hub`
+topic) and install it through the normal project flow. Wallpapers, editor and
+provider settings belong in Mopivo's own window and process.
+
+## Architecture rule
+
+RedClaw's desktop manager is **Rust-only**. Its existing Nautilus plugins and
+catalog/install backend intentionally remain Python. There is no Flutter
+runtime or Flutter source in the manager.

@@ -4,6 +4,7 @@ set -euo pipefail
 APPDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export REDCLAW_BACKEND="$APPDIR/usr/share/redclaw-file-tools/backend/redclaw.py"
 export REDCLAW_PAYLOAD="$APPDIR/usr/share/redclaw-file-tools/payload"
+export REDCLAW_SCRCPY_SCRIPT="$APPDIR/usr/share/redclaw-file-tools/integrations/scrcpy-installer/install.sh"
 export LD_LIBRARY_PATH="$APPDIR/usr/lib:$APPDIR/usr/bin/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 case "${1:-}" in
   --redclaw-diagnostics)
