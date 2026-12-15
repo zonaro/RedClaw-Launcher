@@ -193,7 +193,7 @@
       "payload_patterns": {
         "python_package_root": "src/gnome_web_search_provider/",
         "data_files": {
-          "schemas/org.gnome.WebSearch.SearchProvider.gschema.xml": "{data_home}/glib-2.0/schemas/",
+          "data/org.gnome.WebSearch.SearchProvider.gschema.xml": "{data_home}/glib-2.0/schemas/",
           "data/org.gnome.WebSearch.SearchProviderConfig.desktop": "{data_home}/applications/",
           "data/org.gnome.WebSearch.SearchProvider.service": "{data_home}/dbus-1/services/",
           "data/org.gnome.WebSearch.SearchProvider.ini": "{data_home}/gnome-shell/search-providers/"
@@ -201,7 +201,7 @@
       },
       "destination": "{user_site}/gnome_web_search_provider/",
       "wrappers": {
-        "bin_dir": "{data_home}/../../bin",
+        "bin_dir": "{data_home}/../bin",
         "scripts": [
           {
             "name": "gnome-web-search-provider",

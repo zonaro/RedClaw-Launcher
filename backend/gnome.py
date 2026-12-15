@@ -356,6 +356,7 @@ def _install_search_provider(
     files_copied: dict[str, str] = {}
     dirs_created: list[str] = []
     privileged_files: list[str] = []
+    privileged_hashes: dict[str, str] = {}
     privileged_pending = False
 
     # 1. Copy Python package to user site-packages
@@ -381,10 +382,11 @@ def _install_search_provider(
         name = wrapper["name"]
         module = wrapper["module"]
         func = wrapper.get("function")
-        if func:
-            content = f'#!/bin/sh\nexec "{python3}" -m {module}.{func} "$@"\n'
-        else:
-            content = f'#!/bin/sh\nexec "{python3}" -m {module} "$@"\n'
+        if func not in (None, "main"):
+            raise RuntimeError(f"Unsupported Python entrypoint: {func}")
+        # Python -m executes the module's __main__ guard. A callable name is
+        # not a submodule (config_app.main would be an invalid module path).
+        content = f'#!/bin/sh\nexec "{python3}" -m {module} "$@"\n'
         dest = bin_dir / name
         _atomic_write(dest, content.encode(), 0o755)
         files_copied[str(dest)] = _sha(dest)
@@ -433,7 +435,7 @@ def _install_search_provider(
 
     # 5. Update desktop database
     apps_dir = _resolve_path("{data_home}/applications/", addon)
-    if apps_dir.is_dir():
+    if apps_dir.is_dir() and shutil.which("update-desktop-database"):
         subprocess.run(["update-desktop-database", str(apps_dir)], check=False, timeout=30)
 
     # 6. Privileged step: copy .ini to system directory
@@ -442,13 +444,23 @@ def _install_search_provider(
     if allow_privileged:
         try:
             subprocess.run(
-                ["pkexec", "cp", str(ini_source), str(privileged_dest)],
+                ["pkexec", "install", "-D", "-m", "644", str(ini_source), str(privileged_dest)],
                 check=True,
                 timeout=30,
             )
             privileged_files.append(str(privileged_dest))
-        except subprocess.CalledProcessError:
-            raise RuntimeError("Privileged copy failed (pkexec)")
+            privileged_hashes[str(privileged_dest)] = _sha(privileged_dest)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            # A rejected PolicyKit dialog must not leave an unowned partial
+            # installation in ~/.local that would block every retry.
+            for name in files_copied:
+                Path(name).unlink(missing_ok=True)
+            for name in sorted(dirs_created, key=len, reverse=True):
+                try:
+                    Path(name).rmdir()
+                except OSError:
+                    pass
+            raise RuntimeError(f"Privileged registration failed (pkexec): {exc}") from exc
     else:
         privileged_pending = True
 
@@ -462,6 +474,8 @@ def _install_search_provider(
         "files": files_copied,
         "dirs": dirs_created,
         "privileged_files": privileged_files,
+        "privileged_hashes": privileged_hashes,
+        "privileged_pending": privileged_pending,
     }
     return record, privileged_pending
 
@@ -486,6 +500,20 @@ def _uninstall_shell_extension(addon: dict, record: dict, allow_privileged: bool
 
 def _uninstall_search_provider(addon: dict, record: dict, allow_privileged: bool) -> None:
     """Uninstall the web-search-provider addon."""
+    privileged = record.get("privileged_files", [])
+    if privileged:
+        if not allow_privileged:
+            raise RuntimeError("System registration removal requires explicit approval.")
+        for name in privileged:
+            expected = record.get("privileged_hashes", {}).get(name)
+            file = Path(name)
+            if not expected or file.is_symlink() or not file.is_file() or _sha(file) != expected:
+                raise RuntimeError("System registration was changed or not checksum-tracked; remove it manually.")
+        for name in privileged:
+            try:
+                subprocess.run(["pkexec", "rm", "--", name], check=True, timeout=30)
+            except (OSError, subprocess.CalledProcessError) as exc:
+                raise RuntimeError(f"Could not remove system search provider registration: {exc}") from exc
     # Remove tracked files
     for file_path in record.get("files", {}):
         Path(file_path).unlink(missing_ok=True)
@@ -504,11 +532,10 @@ def _uninstall_search_provider(addon: dict, record: dict, allow_privileged: bool
 
     # Update desktop database
     apps_dir = _resolve_path("{data_home}/applications/", addon)
-    if apps_dir.is_dir():
+    if apps_dir.is_dir() and shutil.which("update-desktop-database"):
         subprocess.run(["update-desktop-database", str(apps_dir)], check=False, timeout=30)
 
-    # Note: privileged file at /usr/local/share/... is NOT removed (requires pkexec and is system-wide)
-    # Note: preserve_on_uninstall paths are NOT touched
+    # User settings and saved search preferences are intentionally preserved.
 
 
 # ----------------------------------------------------------------------
@@ -537,6 +564,12 @@ def inventory() -> dict:
                 if not path.is_file() or _sha(path) != expected_sha:
                     modified = True
                     break
+            if not modified:
+                for dest, expected_sha in record.get("privileged_hashes", {}).items():
+                    path = Path(dest)
+                    if path.is_symlink() or not path.is_file() or _sha(path) != expected_sha:
+                        modified = True
+                        break
             if modified:
                 status = "modified"
             elif record.get("enabled", True) is False:
@@ -570,7 +603,8 @@ def inventory() -> dict:
                     "{data_home}/gnome-shell/search-providers/org.gnome.WebSearch.SearchProvider.ini",
                     addon,
                 )
-                if ini_path.is_file():
+                system_ini = Path(addon["privileged_destination"])
+                if ini_path.is_file() or system_ini.is_file():
                     status = "external"
                     enabled = True
 
@@ -593,6 +627,7 @@ def inventory() -> dict:
             "requires_network": addon.get("requires_network", False),
             "privileged_step": addon.get("privileged_step", False),
             "restart_hint": addon.get("restart_hint", "none"),
+            "privileged_pending": record.get("privileged_pending", False) if record else False,
         })
 
     return {
@@ -627,6 +662,12 @@ def plan(slug: str, source_dir: Path | None = None) -> dict:
             if not path.is_file() or _sha(path) != expected_sha:
                 modified = True
                 break
+        if not modified:
+            for dest, expected_sha in record.get("privileged_hashes", {}).items():
+                path = Path(dest)
+                if path.is_symlink() or not path.is_file() or _sha(path) != expected_sha:
+                    modified = True
+                    break
         if modified:
             status = "modified"
         elif record.get("enabled", True) is False:
@@ -645,7 +686,7 @@ def plan(slug: str, source_dir: Path | None = None) -> dict:
                 "{data_home}/gnome-shell/search-providers/org.gnome.WebSearch.SearchProvider.ini",
                 addon,
             )
-            if ini_path.is_file():
+            if ini_path.is_file() or Path(addon["privileged_destination"]).is_file():
                 status = "external"
 
     if status in ("external", "modified"):
@@ -693,6 +734,8 @@ def install(slug: str, *, confirmed: bool, approve_download: bool, allow_privile
     """Install a GNOME addon."""
     if not confirmed:
         raise ValueError("Installation requires explicit --yes confirmation.")
+    if source_dir is None and not approve_download:
+        raise ValueError("GitHub source download requires explicit --approve-download.")
 
     env = gnome_environment()
     if not env["detected"]:
@@ -718,8 +761,9 @@ def install(slug: str, *, confirmed: bool, approve_download: bool, allow_privile
             "{data_home}/gnome-shell/search-providers/org.gnome.WebSearch.SearchProvider.ini",
             addon,
         )
-        if ini_path.is_file():
-            raise RuntimeError("An unmanaged search provider already exists at " + str(ini_path) + ". Refusing to overwrite it.")
+        system_ini = Path(addon["privileged_destination"])
+        if ini_path.is_file() or system_ini.is_file():
+            raise RuntimeError("An unmanaged GNOME search provider exists; refusing to overwrite it.")
 
     # Fetch source
     extracted_root, archive_sha256 = _fetch_source(addon, source_dir)
@@ -767,7 +811,7 @@ def install(slug: str, *, confirmed: bool, approve_download: bool, allow_privile
         result = {"ok": True, "slug": slug, "status": "installed", "record": record}
         if addon["kind"] == "search-provider" and privileged_pending:
             result["privileged_pending"] = True
-            result["manual_command"] = f"pkexec cp {_resolve_path('{data_home}/gnome-shell/search-providers/org.gnome.WebSearch.SearchProvider.ini', addon)} {addon['privileged_destination']}"
+            result["manual_command"] = f"pkexec install -D -m 644 {_resolve_path('{data_home}/gnome-shell/search-providers/org.gnome.WebSearch.SearchProvider.ini', addon)} {addon['privileged_destination']}"
         return result
 
     except Exception:
@@ -812,6 +856,12 @@ def uninstall(slug: str, *, confirmed: bool, allow_privileged: bool, source_dir:
         if not path.is_file() or _sha(path) != expected_sha:
             modified = True
             break
+    if not modified:
+        for dest, expected_sha in record.get("privileged_hashes", {}).items():
+            path = Path(dest)
+            if path.is_symlink() or not path.is_file() or _sha(path) != expected_sha:
+                modified = True
+                break
     if modified:
         raise RuntimeError("Installed addon was modified; refusing to remove it.")
 
