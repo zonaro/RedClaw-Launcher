@@ -251,11 +251,11 @@ impl Ui {
                 && !matches!(status, "external" | "external_disabled" | "modified");
             if can_manage {
                 if matches!(status, "not_installed" | "installed") {
-                    self.action_button(&row, if status == "installed" { &self.t("update") } else { &self.t("install") },
+                    self.action_button(&row, &self.t(if status == "installed" { "update" } else { "install" }),
                         Target::File(fm.clone()), slug.clone(), Operation::Install);
                 }
                 if matches!(status, "installed" | "disabled") {
-                    self.action_button(&row, if status == "disabled" { &self.t("enable") } else { &self.t("disable") },
+                    self.action_button(&row, &self.t(if status == "disabled" { "enable" } else { "disable" }),
                         Target::File(fm.clone()), slug.clone(),
                         if status == "disabled" { Operation::Enable } else { Operation::Disable });
                     self.action_button(&row, &self.t("remove"), Target::File(fm.clone()), slug.clone(), Operation::Remove);
@@ -328,7 +328,7 @@ impl Ui {
                         Target::Gnome, slug.clone(), Operation::Install);
                 }
                 if matches!(status, "installed" | "disabled") && value(addon,"kind") == "shell-extension" {
-                    self.action_button(&row, if status == "disabled" { &self.t("enable") } else { &self.t("disable") },
+                    self.action_button(&row, &self.t(if status == "disabled" { "enable" } else { "disable" }),
                         Target::Gnome, slug.clone(),
                         if status == "disabled" { Operation::Enable } else { Operation::Disable });
                 }
