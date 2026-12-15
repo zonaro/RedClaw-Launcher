@@ -1,3 +1,7 @@
 .omo/
 __pycache__/
 .codegraph/
+
+# Generated AppImage work directories and release outputs (recreated by scripts/build-appimage.sh)
+/build/
+/dist/
