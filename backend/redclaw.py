@@ -10,6 +10,7 @@ import sys
 import engine
 import gnome
 import portable
+import projects
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -50,6 +51,18 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("gnome-inventory")
     gnome_plan = sub.add_parser("gnome-plan")
     gnome_plan.add_argument("--slug", required=True)
+    sub.add_parser("projects-discover")
+    projects_plan = sub.add_parser("projects-plan")
+    projects_plan.add_argument("--repo", required=True)
+    projects_install = sub.add_parser("projects-install")
+    projects_install.add_argument("--repo", required=True)
+    projects_install.add_argument("--tag", required=True)
+    projects_install.add_argument("--sha256", required=True)
+    projects_install.add_argument("--yes", action="store_true")
+    projects_install.add_argument("--approve-download", action="store_true")
+    projects_uninstall = sub.add_parser("projects-uninstall")
+    projects_uninstall.add_argument("--repo", required=True)
+    projects_uninstall.add_argument("--yes", action="store_true")
     args = parser.parse_args(argv)
     as_json = args.json
     try:
@@ -104,6 +117,15 @@ def main(argv: list[str] | None = None) -> int:
             data = gnome.set_enabled(args.slug, enabled=True, confirmed=args.yes)
         elif args.command == "gnome-disable":
             data = gnome.set_enabled(args.slug, enabled=False, confirmed=args.yes)
+        elif args.command == "projects-discover":
+            data = projects.discover()
+        elif args.command == "projects-plan":
+            data = projects.plan(args.repo)
+        elif args.command == "projects-install":
+            data = projects.install(args.repo, tag=args.tag, sha256=args.sha256,
+                                    confirmed=args.yes, approve_download=args.approve_download)
+        elif args.command == "projects-uninstall":
+            data = projects.uninstall(args.repo, confirmed=args.yes)
         else:
             data = {"ok": True, "outputs": portable.run(args.slug, args.action, args.paths)}
         if as_json:
